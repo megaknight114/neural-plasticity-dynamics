@@ -1,6 +1,6 @@
 # 深线性、径向与 softmax attention：可塑性机制的第一次严格比较
 
-2026-10-14。纯理论。attention 的 Pro v1 已交付；根团队完成原稿递推、固定时域随机平均、全时间标量屏障及首达传递的解析复核，见 [attention 审查记录](attention_plasticity_20261014/root_audit.md)。本稿给出三例的逐项公式对应与一个对齐初始损失的 attention 推论。Pro 的第二轮独立比较/修订仍在运行，不能当成本稿已经收到的证据。
+2026-10-14。本文比较三类模型的理论推导，范围限于下述条件。另见 [attention 审查记录](attention_plasticity_20261014/root_audit.md)。
 
 ## 1. 结论先行
 

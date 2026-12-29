@@ -9,7 +9,7 @@ Start with the [working manuscript](theory/plasticity_setup.pdf) or [LaTeX sourc
 - [Linear, radial and softmax attention examples](theory/plasticity_three_models_comparison_20261014.md) compare the role of fluctuations across tasks.
 - [Deep linear scaling](theory/deep_linear_explicit_scaling_v3_report.md) records the width and history assumptions for a separate calculation.
 
-These are working derivations. The general results do not establish loss of plasticity in an arbitrary neural network. The manuscript uses the ICML 2026 LaTeX style, available separately.
+These are working derivations. The accompanying research notes include AI-assisted derivation and checking. Internal cross-checks do not constitute independent peer review. The general results do not establish loss of plasticity in an arbitrary neural network. The manuscript uses the ICML 2026 LaTeX style, available separately.
 
 ## Permuted MNIST
 
