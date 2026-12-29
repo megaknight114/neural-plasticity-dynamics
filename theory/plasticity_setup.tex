@@ -1,0 +1,539 @@
+\documentclass{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+\usepackage[preprint]{icml2026}
+
+% This is a section-only excerpt, so no title, author, affiliation, or
+% publication-notice block is included. The official style file is unmodified.
+\makeatletter
+\icml@noticeprintedtrue
+\makeatother
+
+\icmltitlerunning{Plasticity Protection: Setup and Main Results}
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\DeclareMathOperator{\Law}{Law}
+\DeclareMathOperator{\Leb}{Leb}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\hypersetup{pdftitle={Plasticity Protection: Setup and Main Results},
+  pdfsubject={Section-only manuscript draft in ICML 2026 format},pdfauthor={}}
+
+\begin{document}
+
+\section{Setup and Plasticity Protection}
+
+% Population formulation approved in MAIN_TEXT_DRAFT_zh.md, 2026-10-19.
+Let $\mu$ be an input distribution on $\R^d$ and let
+$f_\theta:\R^d\to\R^r$ be a parameterized network. A task is a target
+function $Y:\R^d\to\R^r$, with squared loss
+\[
+\mathcal L_Y(\theta)
+=\frac12\E_{X\sim\mu}\|f_\theta(X)-Y(X)\|_2^2.
+\]
+The loss is assumed finite on the parameter domain under consideration.
+Finite input data are included by taking $\mu$ to be their empirical
+measure. We impose the normalizations
+\[
+\|X\|_2\le1\quad\mu\text{-a.s.},\qquad
+\E_\mu\|Y(X)\|_2^2\le1\quad\mathcal D\text{-a.s.}
+\]
+
+% S05
+Fix a task distribution $\mathcal D$ and a set $\mathcal I$ of admissible initializations.
+% S06
+Starting from any $\theta_0\in\mathcal I$, the historical tasks and the new task are drawn independently from the same distribution:
+\[
+Y_1,\ldots,Y_N,Y_*
+\overset{\mathrm{iid}}{\sim}\mathcal D.
+\]
+% S07
+If the initialization is also random, we assume that it is independent of the task draws.
+% S08
+The task distribution does not change with the history length.
+
+\paragraph{Training process.}
+% S09
+We use gradient descent on all parameters,
+\[
+\theta^{(j+1)}
+=\theta^{(j)}-\eta\nabla_\theta\mathcal L_Y(\theta^{(j)}),
+\qquad\eta>0,
+\]
+% S10
+and use $\eta=0$ to denote the corresponding gradient flow
+\[
+\dot\theta(u)=-\nabla_\theta\mathcal L_Y(\theta(u)).
+\]
+% S11
+Here $\eta$ is the normalized step size; the network parameterization and the specific normalization are stated for each model.
+
+% S12
+Each historical task is trained for a fixed duration $t>0$.
+% S13
+For gradient descent, each task receives $k$ updates, where
+\[
+t=k\eta,\qquad k=t/\eta\in\N;
+\]
+% S14
+for gradient flow, each task is trained for duration $t$.
+% S15
+All parameters are retained when switching tasks.
+% S16
+We denote the parameters after $N$ historical tasks by $\theta_N$, corresponding to a total historical training time of $Nt$.
+
+\paragraph{New-task learning time.}
+% S17
+After historical training, we start from $\theta_N$ and continue training on the independent new task $Y_*$ using the same step size.
+% S18
+Let $\vartheta_N(u)$ denote the parameter trajectory on the new task, with $\vartheta_N(0)=\theta_N$.
+% S19
+For gradient descent, $u\in\{0,\eta,2\eta,\ldots\}$; for gradient flow, $u\in[0,\infty)$.
+
+% S20
+For a prescribed accuracy $\epsilon>0$, define
+\[
+\begin{aligned}
+\tau_{N,\epsilon}^{\eta,t}(\theta_0)
+=\inf\bigl\{u\ge0:\;
+\mathcal L_{Y_*}(\vartheta_N(u))\le\epsilon\bigr\},
+\end{aligned}
+\]
+% S21
+where the infimum is taken over the times allowed by the corresponding training method, with the convention $\inf\varnothing=\infty$.
+% S22
+Training on the new task continues until the accuracy threshold is first reached and is not truncated at the historical task duration $t$.
+
+% S23
+With the initialization fixed, the randomness of $\tau_{N,\epsilon}^{\eta,t}(\theta_0)$ comes from the IID draws of the historical tasks and the new task.
+% S24
+We denote its distribution by
+\[
+P_{N,\epsilon}^{\eta,t}(\theta_0)
+=\Law_{\mathcal D}\!\left(
+\tau_{N,\epsilon}^{\eta,t}(\theta_0)\right).
+\]
+
+\begin{definition}[Plasticity protection]
+% S25
+Let $\mathsf S$ be a statistic of learning-time distributions taking values in $[0,\infty]$.
+% S26
+Fix the network, input distribution $\mu$, task distribution $\mathcal D$, per-task training duration $t$, and step size $\eta$.
+% S27--S28
+If, for every initialization $\theta_0\in\mathcal I$ and every accuracy $\epsilon>0$,
+\[
+\boxed{
+\sup_{N\ge0}\mathsf S\!\left(
+P_{N,\epsilon}^{\eta,t}(\theta_0)
+\right)<\infty,
+}
+\]
+then the network is said to have \emph{plasticity protection with respect to $\mathsf S$} on the initialization set $\mathcal I$ under this setting.
+\end{definition}
+
+% S29
+The bound may depend on the network, input and task distributions, per-task training duration, step size, statistic, particular initialization, and accuracy, but not on the number $N$ of historical tasks.
+
+% S30
+The choice of $\mathsf S$ determines the notion of protection being studied.
+% S31
+For example, choosing
+\[
+\mathsf S_{\mathrm{mean}}(P)=\int u\,\mathrm dP(u)
+\]
+gives protection of the expected learning time.
+% S32
+For $\delta\in(0,1)$, choosing
+\[
+\mathsf S_\delta(P)
+=\inf\bigl\{u\ge0:P([0,u])\ge1-\delta\bigr\}
+\]
+gives quantile protection at confidence level $1-\delta$.
+% S33
+Protection of all fixed quantiles requires the definition to hold for every $\delta\in(0,1)$.
+
+
+For a fixed initialization and per-task duration, write
+\begin{equation}\label{eq:protection-bound}
+C_\eta^{\mathsf S}(\epsilon)
+:=\sup_{N\ge0}\mathsf S\!\left(P_{N,\epsilon}^{\eta,t}(\theta_0)\right).
+\end{equation}
+We suppress its dependence on the network, input and task distributions,
+$\theta_0$, and $t$. This extended-valued \emph{protection bound} is finite
+exactly when the corresponding statistic is protected at accuracy
+$\epsilon$ and initialization $\theta_0$.
+
+\clearpage
+\raggedbottom
+\section{General Theorems}
+
+The following theorem upgrades pointwise learnability on a compact
+parameter region to protection of every fixed quantile over all
+history lengths.
+
+\begin{theorem}[From pointwise learnability to plasticity protection]
+\label{thm:pointwise}
+Fix an initialization $\theta_0$, a step size $\eta\ge0$, and a per-task
+training duration $t>0$. Suppose that the parameter space is $\R^p$
+with $p<\infty$, the task loss is jointly measurable, and
+$\mathcal L_Y:\R^p\to[0,\infty)$ is $C^2$ for
+$\mathcal D$-almost every task $Y$.
+Assume that a compact set $K\subset\R^p$ satisfies:
+\begin{enumerate}
+\item For every $N\ge0$,
+$\Prob(\theta_N\in K\mid\theta_0)=1$.
+\item For every $\theta\in K$ and $\epsilon>0$, training an independent
+new task $Y_*\sim\mathcal D$ from $\theta$ with the same optimization
+rule and step size reaches loss at most $\epsilon$ in finite time
+almost surely.
+\end{enumerate}
+Then, for every $\epsilon>0$ and $\delta\in(0,1)$,
+\begin{equation}\label{eq:pointwise-protection}
+\boxed{\displaystyle
+C_\eta^{\mathsf S_\delta}(\epsilon)<\infty.}
+\end{equation}
+\end{theorem}
+
+Each fixed accuracy and confidence level therefore admit a finite
+learning budget independent of the history length.
+
+\paragraph{Proof sketch.}
+At each starting state, pointwise learnability gives a finite budget
+with the desired success probability. A stricter loss threshold and
+finite-time continuity extend this guarantee to a neighborhood.
+A finite cover of $K$ then gives a common budget. See
+Appendix~\ref{app:pointwise}.
+
+We next compare protection bounds as the step size tends to zero.
+
+\begin{samepage}
+\begin{theorem}[Lower semicontinuity at zero step size]
+\label{thm:limit}
+Consider a network with a finite-dimensional parameter vector, and
+suppose that each task loss $\mathcal L_Y$ is $C^2$ on the entire
+parameter space. Fix the input and task distributions, any
+initialization $\theta_0$, and $t>0$. Set $\eta_k=t/k$.
+For every $\epsilon>0$, if $\mathsf S$ is the mean statistic or any fixed
+quantile statistic $\mathsf S_\delta$, then
+\begin{equation}\label{eq:lsc}
+\boxed{\displaystyle
+C_0^{\mathsf S}(\epsilon)
+\le\liminf_{k\to\infty}C_{t/k}^{\mathsf S}(\epsilon).}
+\end{equation}
+The inequality holds in $[0,\infty]$.
+\end{theorem}
+\end{samepage}
+
+In particular, if gradient flow loses protection at some accuracy,
+so that $C_0^{\mathsf S}(\epsilon)=\infty$, then
+\[
+C_{t/k}^{\mathsf S}(\epsilon)\longrightarrow\infty.
+\]
+Thus vanishing-step gradient descent cannot retain a uniformly finite
+protection bound when gradient flow loses protection. Each fixed
+positive step may still have a finite bound, with these bounds diverging
+as the step tends to zero. The theorem does not imply inclusion of the
+binary protection sets at every fixed positive step.
+
+The regularity assumption concerns the task loss itself. For finite
+data, a $C^2$ prediction map suffices; for population losses,
+pointwise smoothness of the network alone need not justify
+differentiation under the input expectation.
+
+\paragraph{Proof sketch.}
+For every fixed history length, gradient descent converges to gradient
+flow on finite time intervals when coupled through the same task draws.
+The actual first-hit time is lower semicontinuous under this convergence.
+Fatou's lemma or a fixed-quantile event comparison, followed by a
+supremum over history lengths, proves the result. The argument does not
+require convergence uniform over all histories and does not interchange
+an infinite-history limit with the zero-step limit. The full proof is
+in Appendix~\ref{app:limit}.
+
+Plasticity protection requires a nonvanishing initial gradient on new
+ tasks, uniformly over history lengths. This necessary condition holds
+ for both zero and positive step sizes.
+
+\begin{theorem}[Nonvanishing initial gradients required by plasticity protection]
+\label{thm:initial-progress}
+Fix an initialization $\theta_0$, a per-task training duration $t>0$,
+and an admissible step size $\eta\ge0$, with $\eta=0$ denoting gradient
+flow. Suppose the parameter space is $\R^p$ with $p<\infty$, the
+ task loss is jointly measurable, and
+$\mathcal L_Y:\R^p\to[0,\infty)$ is $C^2$ for
+$\mathcal D$-almost every $Y$. Assume that $\mathcal D$ is nonatomic
+as a law on $L^2(\mu;\R^r)$ and that
+\[
+\lim_{R\to\infty}\sup_{N\ge0}
+\Prob\bigl(\|\theta_N\|>R\bigr)=0.
+\]
+If, for some fixed $\delta\in(0,1)$,
+\[
+C_\eta^{\mathsf S_\delta}(\epsilon)<\infty
+\qquad\text{for every }\epsilon>0,
+\]
+then there is a constant $c>0$, independent of the history length,
+such that
+\begin{equation}\label{eq:initial-gradient}
+\boxed{\displaystyle
+\inf_{N\ge0}\E\!\left[
+\|\nabla\mathcal L_{Y_*}(\theta_N)\|^2
+\right]\ge c>0.}
+\end{equation}
+\end{theorem}
+
+\paragraph{Proof sketch.}
+If the conclusion fails, tightness gives a weak limit of historical
+parameter laws along which the expected squared gradient vanishes.
+Continuity implies that the limit is concentrated on states stationary
+for almost every new task. Both gradient descent and gradient flow
+remain at such states. Nonatomicity ensures that, at a sufficiently
+small error threshold, any task-independent prediction succeeds with
+probability uniformly below $1-\delta$. Upper semicontinuity of
+finite-budget success then contradicts protection. The full proof is
+in Appendix~\ref{app:initial-progress}.
+
+\paragraph{Implications for gradient flow.}
+For $\eta=0$, protection also requires actual loss reduction in every
+fixed initial interval: for each $s>0$, there is $c_s>0$ such that
+\begin{equation}\label{eq:initial-progress}
+\inf_{N\ge0}\E\!\left[
+\mathcal L_{Y_*}(\theta_N)
+-\mathcal L_{Y_*}(\vartheta_N(s))
+\right]\ge c_s.
+\end{equation}
+Indeed, gradient flow satisfies
+\[
+\mathcal L_{Y_*}(\theta_N)-\mathcal L_{Y_*}(\vartheta_N(s))
+=\int_0^s\|\nabla\mathcal L_{Y_*}(\vartheta_N(u))\|^2\,du.
+\]
+Vanishing expected dissipation would again force stationary weak
+limits. Thus, however short a fixed initial interval is, its expected
+learning progress cannot vanish as the history grows. Here $s$ is
+independent of the historical duration $t$, and $c_s$ may tend to zero
+as $s\downarrow0$.
+
+For a positive step size, a nonzero gradient need not yield loss
+reduction. If $\nabla^2\mathcal L_Y\preceq LI$ uniformly along the
+update segments and $\eta L<2$, Taylor's formula gives
+\begin{align*}
+&\mathcal L_Y(\theta)-\mathcal L_Y(\theta-\eta\nabla\mathcal L_Y(\theta))\\
+&\qquad\ge\eta(1-\eta L/2)\|\nabla\mathcal L_Y(\theta)\|^2.
+\end{align*}
+The corresponding positive-progress conclusion then holds at every
+update time. Without such control, even a protected process can
+increase the loss in its first update.
+
+\section{Discretization-Induced Gradient Attenuation}
+\label{sec:scale-invariance}
+
+Historical training can move a network toward states with smaller
+parameter gradients, increasing the time needed to learn an independent
+new task. We isolate a mechanism by which discretization drives this
+attenuation. A quantity conserved by gradient flow increases under
+every nonstationary GD update; its growth reduces the gradients
+available for subsequent learning. The theorem below establishes this
+mechanism for a structured class of prediction maps. Scale invariance
+provides a specialization with matching learning-time bounds.
+Parameter norm growth, effective learning-rate decay, and their
+connection to plasticity have been studied by
+\citet{lyle2024normalization}.
+
+Write $F(\theta)=f_\theta\in\mathcal H$, where
+$\mathcal H=L^2(\mu;\R^r)$ is the prediction space from the setup.
+
+\begin{theorem}[Plasticity loss through gradient attenuation]
+\label{thm:convex-invariant}
+Let $F\in C^2(\R^p;\mathcal H)$. Suppose that
+$V\in C^3(\R^p)$ has minimum zero and satisfies
+\begin{equation}\label{eq:convex-curvature}
+\alpha I\preceq\nabla^2V(\theta)\preceq\beta I,
+\qquad 0<\alpha\le\beta.
+\end{equation}
+Fix $0<v_-<v_0$ and let $\Sigma=\{V=v_0\}$. Assume
+\begin{equation}\label{eq:convex-invariance}
+DF(\theta)\nabla V(\theta)=0
+\qquad\text{on }\{V>v_-\}.
+\end{equation}
+From every point of $\Sigma$, assume that gradient flow learns
+$\mathcal D$-almost every task to every positive accuracy in finite
+time. If $\mathcal D$ is not a point mass, then, for every
+$\theta_0\in\Sigma$ and $t>0$:
+\begin{enumerate}
+\item Gradient flow has plasticity protection of all fixed quantiles:
+\begin{equation}\label{eq:convex-gf}
+C_0^{\mathsf S_\delta}(\epsilon)<\infty
+\qquad(\epsilon>0,\ 0<\delta<1).
+\end{equation}
+\item For each $\delta\in(0,1)$ there is $\epsilon_\delta>0$ such
+that, for every $0<\epsilon<\epsilon_\delta$ and fixed admissible
+$\eta=t/k>0$,
+\begin{equation}\label{eq:convex-gd}
+\mathsf S_\delta\!\left(P_{N,\epsilon}^{\eta,t}(\theta_0)\right)
+\ge cN^{\alpha^2/[\beta(\alpha+\beta)]}
+\end{equation}
+for all sufficiently large $N$, with $c>0$ independent of $N$.
+Thus $C_\eta^{\mathsf S_\delta}(\epsilon)=\infty$.
+\end{enumerate}
+For every fixed $\epsilon>0$ and $\delta\in(0,1)$, there also exist
+$S<\infty$ and $k_0$ such that
+\begin{equation}\label{eq:convex-initial}
+\mathsf S_\delta\!\left(P_{0,\epsilon}^{t/k,t}(\theta_0)\right)
+\le S\qquad(k\ge k_0).
+\end{equation}
+\end{theorem}
+
+The comparison uses the same task law and the same fixed quantile.
+For sufficiently small positive steps, the initial quantile is finite,
+whereas it diverges with historical training. The step size is fixed
+before the history length tends to infinity. The threshold
+$\epsilon_\delta$ depends only on $\mathcal D$ and $\delta$; the other
+constants may depend on the fixed setting. The learnability assumption
+is imposed on individual tasks, while the conclusion controls learning
+after arbitrarily long IID histories.
+
+\paragraph{Proof sketch.}
+For $g=\nabla\mathcal L_Y(\theta)$, condition
+\eqref{eq:convex-invariance} gives $\langle\nabla V,g\rangle=0$.
+GF therefore remains on the compact level $\Sigma$, where pointwise
+learnability yields a common quantile budget. A GD update instead obeys
+\begin{equation}\label{eq:convex-step}
+V(\theta-\eta g)-V(\theta)
+\ge\frac{\alpha\eta^2}{2}\|g\|^2.
+\end{equation}
+To relate this drift to learning speed, follow the auxiliary flow
+$\dot\theta=\nabla V(\theta)$. Predictions are constant along this
+flow, while its expansion transports parameter gradients by the
+inverse Jacobian. Consequently, for a constant $G<\infty$,
+\begin{equation}\label{eq:convex-gradient-decay}
+\|\nabla\mathcal L_Y(\theta)\|
+\le G\left(\frac{V(\theta)}{v_0}\right)^{-\alpha/(2\beta)}
+\quad\text{when }V(\theta)\ge v_0.
+\end{equation}
+The IID history forces $V(\theta_N)$ to grow, and the same bound
+controls every update of the held new task. This gives the learning-time
+lower bound in \eqref{eq:convex-gd}. Parameter gradients attenuate as
+the parameters move outward; parameter norms need not shrink.
+Appendix~\ref{app:convex-invariant} gives the full proof and a smooth
+nonradial example.
+
+\paragraph{Radial case.}
+The radial choice $V(\theta)=\|\theta\|^2/2$ makes the conserved
+levels spheres. The fixed-accuracy form of the preceding mechanism
+also applies directly to scale-invariant losses. In this case, exact
+radial dynamics give matching upper and lower bounds, as stated in the
+following corollary.
+
+For the corollary, the parameter domain is $\R^p\setminus\{0\}$, with
+$p\ge2$. Suppose the task losses from the setup satisfy
+\begin{equation}\label{eq:scale-loss}
+\mathcal L_Y(\theta)
+=\ell_Y\!\left(\frac{\theta}{\|\theta\|}\right),
+\qquad
+\ell_Y:S^{p-1}\to[0,\infty).
+\end{equation}
+Assume joint measurability and a uniform $C^2$ bound on the spherical
+losses, outside a $\mathcal D$-null set of tasks. All parameters
+follow the Euclidean updates specified in the setup.
+
+\begin{corollary}[Matching rates under scale invariance]
+\label{thm:scale-invariance}
+Fix an accuracy $\epsilon>0$. Assume:
+\begin{enumerate}
+\item \emph{Pointwise learnability.} From every fixed
+$w\in S^{p-1}$, gradient flow reaches loss strictly below $\epsilon$
+in finite time for $\mathcal D$-almost every task.
+\item \emph{Persistent task disagreement.} There are $\rho>0$ and
+$b\in(0,1]$ such that
+\begin{equation}\label{eq:scale-disagreement}
+\inf_{w\in S^{p-1}}
+\Prob_{Y\sim\mathcal D}
+\{\ell_Y(w)>\epsilon+\rho\}\ge b.
+\end{equation}
+\end{enumerate}
+Then, for every fixed $\theta_0\ne0$ and $t>0$, gradient flow satisfies
+\begin{equation}\label{eq:scale-gf}
+\boxed{\displaystyle
+C_0^{\mathsf S_\delta}(\epsilon)<\infty
+\quad\text{for every }\delta\in(0,1).}
+\end{equation}
+For every fixed admissible $\eta=t/k>0$ and every $\delta\in(0,b)$,
+\begin{equation}\label{eq:scale-gd}
+\boxed{\displaystyle
+\mathsf S_\delta\!\left(P_{N,\epsilon}^{\eta,t}(\theta_0)\right)
+=\Theta(\sqrt N)
+\quad(N\to\infty).}
+\end{equation}
+In particular, these GD quantiles are eventually finite, while
+$C_\eta^{\mathsf S_\delta}(\epsilon)=\infty$.
+The asymptotic constants may depend on the fixed setting, including
+$\eta$ and $\delta$, but not on $N$.
+
+For each fixed $\delta\in(0,b)$, there is $h_\delta>0$ such that
+$\eta/\|\theta_0\|^2\le h_\delta$ also guarantees that the same GD
+quantile is finite for every $N\ge0$.
+\end{corollary}
+
+The corollary compares the same fixed quantile under the same IID task
+law. With a sufficiently small initial effective step, every finite
+history still permits learning at that confidence level, while the
+required time grows without bound. All statements concern the
+physical learning time defined in the setup. The accuracy is fixed
+in the corollary; if pointwise learnability holds at every positive
+accuracy, the GF conclusion gives protection at every such accuracy.
+
+\paragraph{Proof sketch.}
+Scale invariance implies
+$\theta^\top\nabla\mathcal L_Y(\theta)=0$.
+Gradient flow therefore preserves $\|\theta\|^2$, whereas one GD
+update satisfies the exact identity
+\begin{equation}\label{eq:scale-radial-step}
+\|\theta-\eta\nabla\mathcal L_Y(\theta)\|^2
+=\|\theta\|^2+\eta^2\|\nabla\mathcal L_Y(\theta)\|^2.
+\end{equation}
+For GF, pointwise strict learnability and compactness of the fixed
+sphere give a common quantile budget. For GD, the two assumptions
+force the expected squared spherical gradient to be uniformly
+positive. The complete historical blocks then yield
+$\|\theta_N\|^4=\Theta(N)$ almost surely.
+The directional speed scales as $\|\theta\|^{-2}$, and estimates
+along the actual new-task updates give matching quantile bounds of
+order $\sqrt N$. These estimates include the continuing change in
+parameter norm during new-task learning and require no stationary
+law for the historical directions. Appendix~\ref{app:scale-invariance}
+gives the full proof.
+
+
+\input{case_studies}
+
+\clearpage
+\flushbottom
+\onecolumn
+\appendix
+\input{appendix_proofs}
+
+\begin{thebibliography}{2}
+\bibitem[Hirsch et~al.(1977)Hirsch, Pugh, and Shub]{hps1977}
+Hirsch, M.~W., Pugh, C.~C., and Shub, M.
+\newblock \emph{Invariant Manifolds}.
+\newblock Lecture Notes in Mathematics, vol.~583. Springer, 1977.
+\newblock \url{https://doi.org/10.1007/BFb0092042}.
+\bibitem[Lyle et~al.(2024)Lyle, Zheng, Khetarpal, Martens,
+  van Hasselt, Pascanu, and Dabney]{lyle2024normalization}
+Lyle, C., Zheng, Z., Khetarpal, K., Martens, J., van Hasselt, H.,
+Pascanu, R., and Dabney, W.
+\newblock Normalization and effective learning rates in reinforcement learning.
+\newblock In \emph{Advances in Neural Information Processing Systems},
+  volume~37, 2024.
+\newblock \url{https://doi.org/10.52202/079017-3378}.
+\end{thebibliography}
+\end{document}
+

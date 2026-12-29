@@ -1,0 +1,681 @@
+\section{Network Case Studies}
+\label{sec:cases}
+
+We record the model-specific results under the setup of Section~1.
+Throughout this section, $Q_q(P)=\mathsf S_{1-q}(P)$ denotes the left
+$q$-quantile. Probabilities over initialization are separate from the
+conditional learning-time law at a fixed initialization. All parameters
+of each displayed prediction map are trained in its original Euclidean
+coordinates. For a uniform distribution on $n$ inputs, the loss is
+$\|F-Y\|_F^2/(2n)$; this normalization is retained in the learning clock.
+
+\subsection{Linear networks}
+
+\begin{theorem}[Two-layer linear gradient-flow protection]
+\label{thm:linear}
+Let $f_{a,W}(x)=a^\top Wx$, with $a\in\R^m$ and
+$W\in\R^{m\times d}$, and put
+$r_X=\operatorname{rank}\E_\mu[XX^\top]$. Suppose that $m=1$ or
+$m\ge r_X$. Tasks are $Y_\beta(x)=\beta^\top x$, where the
+coefficient law has bounded support and a Lebesgue density and satisfies
+the setup's normalization. Under any nondegenerate Gaussian
+initialization, almost surely, for all $t,\epsilon>0$ and
+$\delta\in(0,1)$,
+\begin{equation}\label{eq:linear-protection}
+ C_0^{\mathsf S_\delta}(\epsilon)<\infty.
+\end{equation}
+If $r_X=0$, every normalized linear task is fitted without training.
+\end{theorem}
+
+Appendix~\ref{app:linear} proves the width-one case. The next theorem
+covers $m\ge r_X$ by a conserved-spectrum argument. The proposed
+extension to $1<m<r_X$ remains under proof review in this draft.
+
+\begin{theorem}[Matrix-linear protection from conserved spectra]
+\label{thm:matrix-linear}
+Let $X\in\R^{d\times n}$ have rank $r_X\ge1$, let
+$\widehat X\in\R^{r_X\times n}$ be its orthonormal active-coordinate
+representation, and write $s=\sigma_{r_X}(\widehat X)>0$.
+Consider $F=VW\widehat X$, with $V\in\R^{r\times m}$ and
+$W\in\R^{m\times r_X}$. Tasks satisfy
+$\operatorname{row}Y\subseteq\operatorname{row}\widehat X$ and
+$\|Y\|_F\le B\le\sqrt n$. Define
+\[
+ C=V_0^\top V_0-W_0W_0^\top,\qquad
+ \gamma=[\lambda_r(C)]_++[\lambda_{r_X}(-C)]_+,
+\]
+where eigenvalues are decreasing and out-of-range positive parts are
+zero. If $\gamma>0$, there is $A<\infty$, depending on the fixed
+initialization and data but not the history, such that every historical
+word and every query satisfy
+\[
+ \tau_{N,\epsilon}^{0,t}
+ \le \frac{n}{2s^2\gamma}\log_+\frac A\epsilon.
+\]
+The entire parameter trajectory exists globally and is uniformly
+bounded over historical words and query continuations. If
+$m\ge r+r_X-1$, any nondegenerate Gaussian initialization satisfies
+$\gamma>0$ almost surely. Consequently the mean and all fixed quantiles
+are protected, conditional on almost every initialization.
+\end{theorem}
+
+\begin{theorem}[A sufficient certificate at arbitrary finite depth]
+\label{thm:deep-linear}
+In the same data and task setting, let
+$F=W_L\cdots W_1\widehat X$, where
+$W_j\in\R^{d_j\times d_{j-1}}$, $d_0=r_X$, $d_L=r$, and
+$L\ge2$. Form the initial conserved matrices
+\[
+ C_\ell=W_{\ell+1}^\top W_{\ell+1}-W_\ell W_\ell^\top
+ \quad(1\le\ell<L)
+\]
+and the nonnegative certificate
+\[
+ \Gamma_L=\sum_{j=1}^L
+ \left(\prod_{\ell<j}[\lambda_{d_{\ell-1}}(-C_\ell)]_+\right)
+ \left(\prod_{\ell>j}[\lambda_{d_\ell}(C_{\ell-1})]_+\right).
+\]
+Empty products equal one. If $\Gamma_L>0$, there is a finite
+history-independent $A$ such that
+\[
+ \tau_{N,\epsilon}^{0,t}
+ \le\frac{n}{2s^2\Gamma_L}\log_+\frac A\epsilon
+\]
+for every history and query. Thus the conditional mean and every fixed
+quantile are protected. This is a sufficient initialization certificate;
+it does not assert almost-sure protection at arbitrary depth.
+\end{theorem}
+
+\paragraph{Proof idea.}
+Conserved Gram differences give the full-gradient bound
+$\|\nabla L\|^2\ge2s^2\Gamma_LL/n$. A separate energy barrier
+bounds query initial loss uniformly over histories. Integrating the
+resulting loss decay gives the first-hit estimate.
+
+\begin{theorem}[Continuous two-dimensional tasks separate GF and GD]
+\label{thm:linear-annulus}
+Let $\mu$ be uniform on $S^1$, $m\ge3$, and
+$f_{a,W}(x)=a^\top Wx$. Draw the teacher $\beta\in\R^2$ with density
+\[
+ p_\kappa(\beta)=\frac4{3\pi}
+ (1+\kappa\cos(4\arg\beta))
+ \mathbf1_{\{1/2\le\|\beta\|\le1\}}.
+\]
+Fix $1/32\le\kappa\le3/4$ and $0<\eta\le1/8$, use one update
+per old task, and set $t=\eta$.
+For every $\gamma\in(0,1/2)$ there is a nonempty open initialization
+set $\Omega_{\eta,\kappa,\gamma,m}$ with the following properties.
+For each fixed initialization in this set, both optimizers initially
+learn every supported task. GF has a history- and query-uniform
+first-hit bound at every positive accuracy. For GD, there are
+$\rho\in(0,1)$ and $b_N\to\infty$ such that
+\begin{align*}
+ \Prob(\tau_{N,\epsilon}^{\eta,t}<\infty)&\ge1-\rho\gamma,
+       &&\epsilon>0,\\
+ \Prob(b_N\le\tau_{N,1/64}^{\eta,t}<\infty)
+       &\ge1-\rho\gamma-\gamma\rho^{N/2}.
+\end{align*}
+In particular, for every fixed $q\in[\gamma,1-\gamma]$, the GD
+$q$-quantile is finite at every finite $N$ and tends to infinity,
+whereas its GF counterpart is uniformly bounded. Every nondegenerate
+Gaussian initialization assigns positive mass to $\Omega$.
+\end{theorem}
+
+The teacher covariance is $5I_2/16$. The certified initialization set
+is small; high Gaussian coverage and query learnability outside the
+controlled historical event are not asserted.
+
+\subsection{Leaky-ReLU and ReLU modules}
+
+For the nonsmooth modules below, GF means an absolutely continuous
+Clarke-gradient trajectory. Positive bounds hold for every such
+trajectory; a fixed measurable choice defines the statistical law.
+
+\begin{theorem}[Leaky-ReLU protection]
+\label{thm:leaky}
+Fix a leak $0<\beta<1$. Let $\sigma_\beta(z)=\max\{z,\beta z\}$
+and consider
+\[
+ f_\theta(x)=\sum_{j=1}^m a_j\sigma_\beta(w_j^\top x).
+\]
+Suppose $X=[x_1,\ldots,x_n]$ has full column rank, and
+$\|Y\|\le B\le\sqrt n$. With $P_X$ the projection onto
+$\operatorname{span}X$, define
+\[
+ d_j=a_{j,0}^2-\|P_Xw_{j,0}\|^2,\quad
+ \kappa=\sum_j(d_j)_+,\quad s=\sigma_n(X).
+\]
+If $\kappa>0$, there is $A<\infty$ such that, for all histories
+and queries,
+\[
+ \tau_{N,\epsilon}^{0,t}
+ \le\frac{n}{2\beta^2s^2\kappa}\log_+\frac A\epsilon.
+\]
+For independent $a_j\sim N(0,\sigma_a^2)$ and
+$w_j\sim N(0,\sigma_w^2I)$, the probability of this sufficient
+event is exactly
+\[
+ 1-(1-\pi_n)^m,\qquad
+ \pi_n=\Prob\{\sigma_a^2\chi_1^2>\sigma_w^2\chi_n^2\},
+\]
+with independent chi-square variables.
+
+For one nonzero input $x$, the stronger certificate
+\[
+ \Delta=\sum_j\left|a_{j,0}^2-
+ \left(w_{j,0}^\top x/\|x\|\right)^2\right|>0
+\]
+replaces $\kappa>0$, with rate
+$\beta^2\|x\|^2\Delta$. It holds almost surely under every
+nondegenerate Gaussian initialization. In either case, the mean and
+all fixed quantiles are protected.
+\end{theorem}
+
+The full-column-rank probability tends to one at a fixed variance
+ratio. With width-dependent variances the displayed formula, rather
+than an unconditional width claim, applies. The invariant supplies a
+kernel lower bound; a condition-number estimate separately bounds
+the historical output norm.
+
+\begin{theorem}[High-probability ReLU protection at finite width]
+\label{thm:relu-positive}
+Consider $f_\theta(x)=\sum_{j=1}^m a_j(w_j^\top x)_+$ on
+$n$ orthonormal inputs, with $\|Y\|\le B\le\sqrt n$, and the
+independent Gaussian initialization of Theorem~\ref{thm:leaky}.
+Put
+\[
+ p_m=2^{-n}\frac2\pi\arctan\frac{\sigma_w}{\sigma_a}.
+\]
+There is an initialization event, common to all bounded task laws,
+all $t>0$, and all histories and queries, whose probability is
+\[
+ \sum_{j=0}^n(-1)^j\binom nj(1-jp_m)^m
+ \ \ge\ 1-ne^{-mp_m}.
+\]
+On this event the mean and all fixed quantiles are protected; indeed,
+for some $c=c(\theta_0)>0$, let
+\[
+ R_t=\max\left\{\|F_0\|,
+ B\coth\frac{ct}{2n}\right\}.
+\]
+Then every history and query satisfy
+\[
+ \tau_{N,\epsilon}^{0,t}
+ \le\frac n{2c}\log_+\frac{(R_t+B)^2}{2n\epsilon}.
+\]
+For fixed $n,d$, the event probability tends to one both at fixed
+positive variance ratio and under
+$\sigma_w^2=1/d$, $\sigma_a^2=1/m$.
+
+The same probability-tending-to-one conclusion holds for nonzero
+inputs satisfying $x_i^\top x_j\le0$ for $i\ne j$ and, for each
+$i$, admitting a vector $v_i$ with
+$v_i^\top x_i>0$ and $v_i^\top x_j<0$ for every $j\ne i$.
+The displayed exact probability is specific to orthonormal inputs.
+\end{theorem}
+
+A neuron permanently active on only one input supplies each diagonal
+kernel margin. The endpoint recurrence then bounds query initial loss.
+The all-history statement holds at each finite width, before taking
+the width limit.
+
+\begin{theorem}[History-induced failure of a ReLU module]
+\label{thm:relu-negative}
+Use one neuron $f_{a,w}(x)=a(w^\top x)_+$ on the two inputs
+\[
+ x_1=(1,0),\qquad x_2=(3/5,4/5),
+\]
+with uniform input law. Draw each task independently and uniformly
+from the value vectors $(0,0)$ and $(1,0)$. There are an open
+neighborhood $\Omega$ of
+\[
+ a_0=1,\qquad w_0=(1/10,7/40)
+\]
+and a common finite $t>0$ such that both supported tasks are initially
+learnable from every $\theta_0\in\Omega$, but, for every
+$0<\epsilon<1/4$,
+\[
+ \Prob\{\tau_{1,\epsilon}^{0,t}=\infty\mid\theta_0\}\ge1/4.
+\]
+Consequently the conditional mean and every fixed $q$-quantile with
+$q>3/4$ are unprotected on this positive-Gaussian-mass region.
+\end{theorem}
+
+The zero-task history makes the first input permanently inactive.
+The later task assigns a nonzero target precisely to that input.
+The probability is the IID probability of that history-query pair,
+not a worst-history supremum.
+
+\subsection{Fully trained softmax attention heads}
+
+For $n$ fixed contexts, let $x_{ij}\in\R^n$ be their tokens and use
+the last token $x_{iT_i}$ as the query. Define
+\begin{gather*}
+ \alpha_{ij}=
+ \frac{\exp((Qx_{iT_i})^\top Kx_{ij}/\sqrt{d_k})}
+ {\sum_\ell\exp((Qx_{iT_i})^\top Kx_{i\ell}/\sqrt{d_k})},\\
+ z_i=\sum_j\alpha_{ij}x_{ij},
+\end{gather*}
+and $F=OVZ$, where $Z=[z_1,\ldots,z_n]$,
+$Q,K\in\R^{d_k\times n}$, $V\in\R^{m\times n}$,
+and $O\in\R^{r\times m}$. The context encodings satisfy the
+input normalization in the setup.
+
+\begin{theorem}[Multi-context attention protection]
+\label{thm:attention-general}
+Suppose each token cloud has a center $c_i$ and radius $\rho_i$:
+$\|x_{ij}-c_i\|\le\rho_i$. If
+\[
+ s:=\sigma_n([c_1,\ldots,c_n])-
+       \left(\sum_i\rho_i^2\right)^{1/2}>0,
+\]
+and the initial matrix $C=O_0^\top O_0-V_0V_0^\top$ satisfies
+\[
+ \gamma=[\lambda_r(C)]_++[\lambda_n(-C)]_+>0,
+\]
+then, for tasks with $\|Y\|_F\le B\le\sqrt n$, full-parameter GF
+admits a finite constant $A$, independent of history, such that every
+historical word and every query satisfy
+\[
+ \tau_{N,\epsilon}^{0,t}
+ \le\frac{n}{2s^2\gamma}\log_+\frac A\epsilon.
+\]
+All Q/K/V/O trajectories exist globally. If $m\ge r+n-1$,
+nondegenerate Gaussian initialization satisfies the spectral condition
+almost surely. The token-cloud condition is a fixed data assumption.
+\end{theorem}
+
+Convex mixing keeps $Z$ uniformly full rank, even while routing
+changes. The conserved V/O matrix then bounds every output-residual
+direction. A separate energy barrier controls the query initial loss.
+The conclusion concerns one trained head, rather than a Transformer
+with normalization, residual blocks, and feed-forward layers.
+
+\begin{theorem}[A rank-free scalar-context attention result]
+\label{thm:attention-scalar}
+Fix $T\ge2$ scalar tokens $x_1,\ldots,x_T$, with
+$\sum_jx_j^2\le1$, and
+put $b=x_T$. For trainable vectors $q,k\in\R^{d_k}$ and
+$o,v\in\R^m$, let
+\[
+ f_\theta=(o^\top v)g(q^\top k),\qquad
+ g(s)=\frac{\sum_j x_j e^{bsx_j/\sqrt{d_k}}}
+                 {\sum_j e^{bsx_j/\sqrt{d_k}}}.
+\]
+If $g$ is not identically zero, there is one Lebesgue-full
+initialization set on which, for all target laws supported on $[-1,1]$,
+all $t>0$, all histories, and all queries, the GF first-hit time has a
+finite uniform bound at every positive accuracy. Thus every
+nondegenerate Gaussian initialization almost surely has mean and
+all-fixed-quantile protection. No sign condition on the tokens is
+required.
+\end{theorem}
+
+\begin{theorem}[Attention loses protection at every admissible positive step]
+\label{thm:attention-separation}
+In Theorem~\ref{thm:attention-scalar}, take the two tokens
+$(3/5,4/5)$ and the fair task law $Y\in\{-1,1\}$. For arbitrary
+finite $m,d_k\ge1$, define
+\begin{gather*}
+ S=\|o\|^2+\|v\|^2,\quad p=o^\top v,\quad
+ \Gamma=\sqrt{S^2-4p^2},\\
+ R=\|q\|^2+\|k\|^2,\quad
+ \Delta=\sqrt{R^2-4(q^\top k)^2}.
+\end{gather*}
+Let $\Omega$ consist of initializations with
+$S_0<1$, $R_0<1$, $\Gamma_0\Delta_0>0$, $p_0\ne0$, and all
+parameter coordinates nonzero. Fix $t>0$ and $k_{\rm old}\in\N$
+such that $\eta=t/k_{\rm old}\le1/100$. For every
+$\theta_0\in\Omega$:
+\begin{enumerate}
+\item Every GF history and query obey
+\[
+\tau_{N,\epsilon}^{0,t}\le
+\frac{25}{18\Gamma_0}\log_+\frac2\epsilon.
+\]
+\item Every GD query is learnable after every finite history, and
+every finite-history mean is finite. At $\epsilon=1/8$, for every
+fixed $q\in(0,1)$,
+\begin{align*}
+ \E\tau_{N,1/8}^{\eta,t}&=\Theta(\eta tN),\\
+ Q_q(P_{N,1/8}^{\eta,t})&=\Theta(\eta tN)
+ \qquad(N\to\infty).
+\end{align*}
+Thus GD loses mean and all-fixed-quantile protection.
+\end{enumerate}
+The constants and the onset of these asymptotics may depend on the
+fixed initialization, $t$, $\eta$, and $q$. For independent standard
+Gaussian coordinates,
+\[
+ \Prob(\Omega)=F_{\chi^2_{2m}}(1)F_{\chi^2_{2d_k}}(1)>0.
+\]
+This probability equals $(1-e^{-1/2})^2$ when $m=d_k=1$.
+\end{theorem}
+
+V/O energy decays along the GD history while Q/K converge and routing
+remains nondegenerate. The query must rebuild V/O energy. The onset
+bound is not uniform as $\eta\downarrow0$.
+
+\subsection{A nonlinear factorized head with statistical protection}
+
+\begin{theorem}[Saturating factorized heads]
+\label{thm:mirror-head}
+Fix $m\ge2$ and an invertible matrix $B\in\R^{m\times m}$. Let each
+$\psi_i:\R\to J_i$ be a $C^3$ diffeomorphism with positive derivative
+onto a bounded open interval. Consider the trainable head
+\[
+ F(a,b)=B\bigl(\psi_i(a_ib_i)\bigr)_{i=1}^m,
+ \qquad U=B\prod_iJ_i.
+\]
+Assume that normalized tasks lie in $\overline U$ and their mean lies
+in $U$. For every initialization with
+$a_{i,0}^2-b_{i,0}^2\ne0$ for all $i$, every $t,\epsilon>0$ admit
+constants $\lambda,A>0$ such that
+\[
+ \sup_{N\ge0}\E\exp(\lambda\tau_{N,\epsilon}^{0,t})\le A.
+\]
+Hence the mean and all fixed quantiles are protected under GF,
+almost surely for any nondegenerate Gaussian initialization.
+The constants can be chosen uniformly on each, possibly noncompact,
+initialization family
+\[
+ \min_i|a_i^2-b_i^2|\ge c_*>0,
+ \qquad\max_i|a_ib_i|\le W<\infty.
+\]
+\end{theorem}
+
+This includes coordinatewise $\tanh$ heads. Conserved differences
+define a mirror geometry; the interior task mean confines the dual
+coordinate distribution and controls true query time, without a
+uniform positive kernel bound.
+
+\subsection{Normalized heads: a complete statistical classification}
+
+Let the inverse stereographic head be
+\[
+ S(\theta)=\left(\frac{2\theta}{1+\|\theta\|^2},
+       \frac{\|\theta\|^2-1}{1+\|\theta\|^2}\right)\in S^d.
+\]
+This is a finite-parameter normalized prediction map, with squared
+loss $\frac12\|S(\theta)-Y\|^2$. It can equally be realized as a
+scalar predictor $S(\theta)^\top\phi(x)$ with a fixed feature family
+satisfying $\E_\mu[\phi\phi^\top]=I$, and task
+$Y_b(x)=b^\top\phi(x)$. In the results below $k=\infty$ denotes
+actual GF and $1/\infty=0$; finite $k$ means $\eta=t/k$.
+
+\begin{theorem}[Exact quantile and mean thresholds]
+\label{thm:sphere-classification}
+Let $d\ge5$, $Y\sim\operatorname{Unif}(S^d)$, and fix
+$0<t\le1/8$. For every finite initialization, put
+$D_k=d(1-2/k)$. Then
+\begin{align*}
+ \text{all fixed quantiles are protected}
+       &\iff D_k>4,\\
+ \text{the mean is protected}&\iff D_k>7.
+\end{align*}
+More precisely, fix $0<\epsilon<2$ and let
+$p_\epsilon=\Prob(1-Y_{d+1}\le\epsilon)$. If $D_k\le4$, then
+$\sup_NQ_q(P_{N,\epsilon}^{\eta,t})=\infty$ for every
+$q>p_\epsilon$, and the supremum of the means is infinite. If
+$4<D_k\le7$, all fixed quantiles are protected but
+$\E\tau_{N,\epsilon}^{\eta,t}\to\infty$. If $D_k>7$, the means
+are uniformly bounded. In all three regions every finite-history mean
+is finite. Quantiles with $q\le p_\epsilon$ are zero.
+\end{theorem}
+
+The historical invariant probability, when $D_k>4$, has radial tail
+$\pi\{\|\theta\|>R\}\sim cR^{-(D_k-4)}$, whereas the true
+conditional mean query time grows as $\|\theta\|^3$. Their matching
+explains the different thresholds for quantiles and means. History
+length tends to infinity only after $t$ and $k$ have been fixed.
+
+\begin{theorem}[Power-law geometry and compact deformations]
+\label{thm:sphere-geometry}
+For $a>0$ and $d\ge2$, set
+$g_a(\theta)=\theta(1+\|\theta\|^2)^{(a-1)/2}$ and
+$F_a=S\circ g_a$. Use uniform sphere tasks. There is an explicit
+static derivative bound $t_a>0$, independent of initialization and
+history, such that for $0<t\le t_a$ all fixed quantiles are protected
+from every finite initialization if and only if
+\[
+ \Lambda(a,d,k)=a[d-(a+1)^2]
+       -\frac{(a+1)(d-1+a^2)}k>0.
+\]
+If $\Lambda\le0$, then for every $0<\epsilon<2$, every
+$q>p_\epsilon$, and every finite $B$, the set
+\[
+ \{N:Q_q(P_{N,\epsilon}^{\eta,t})>B\}
+\]
+has natural density one. Every finite-history query is nevertheless
+almost surely learnable. For $a=1$, one may use $t_a=1/8$.
+
+If $F_a$ is precomposed with any fixed $C^4$ diffeomorphism equal
+to the identity outside a compact set, the same threshold holds on a
+common Lebesgue-full initialization set, under the corresponding
+static derivative bound on $t$. Optimization remains Euclidean in
+the new parameter coordinates.
+\end{theorem}
+
+For precision, one permissible bound for the undeformed family is
+$t_a=\min\{1/8,(2H_a)^{-1}\}$. Write
+$F_a(\theta)=(\kappa_a(r)\theta,C_a(r))$, $r=\|\theta\|$;
+then
+\[
+ H_a=1+\sup_{r\ge0}\left(
+ 3|\kappa_a'|+r|\kappa_a''|+|C_a''|+|C_a'|/r\right)<\infty,
+\]
+with the continuous extension at zero. In this family GD protection
+implies GF protection, since $\Lambda$ increases with $k$.
+
+\begin{theorem}[The learning-time law for one-step histories]
+\label{thm:sphere-rate}
+In Theorem~\ref{thm:sphere-classification}, take $k=1$ and
+$\eta=t$. For every finite initialization and $0<\epsilon<2$,
+\[
+ \frac{\tau_{N,\epsilon}^{t,t}}{t\sqrt N}
+       \ \Rightarrow\ W_{d,\epsilon},\qquad
+ \frac{\E\tau_{N,\epsilon}^{t,t}}{t\sqrt N}
+       \longrightarrow\E W_{d,\epsilon}\in(0,\infty).
+\]
+For each $q>p_\epsilon$, the corresponding normalized quantile
+converges to $Q_q(W_{d,\epsilon})\in(0,\infty)$.
+An explicit limit is obtained from independent
+$\Xi\sim\chi_{(d+4)/3}$ and $Y=(V,C)\sim\operatorname{Unif}(S^d)$.
+For a fixed unit vector $e$, put $\sigma=\|V\|$ and
+$A=e^\top V/\sigma$. Then
+\[
+ W_{d,\epsilon}=
+ \frac{6\Xi}{\sqrt{d+1}}
+ \frac{\arccos A-A\sqrt{1-A^2}}
+ {4\sigma(1-A^2)^{3/2}}\,
+ \mathbf1_{\{1-C>\epsilon\}}.
+\]
+Values on null exceptional sets are arbitrary. At the same $t$ and
+initialization, GF protects all fixed quantiles for $d\ge5$ and
+also the mean for $d\ge8$.
+\end{theorem}
+
+\begin{theorem}[Task-distribution dependence of the normalized head]
+\label{thm:sphere-distribution}
+Keep $S$, $d\ge5$, and $0<t\le1/8$.
+First suppose the task density relative to uniform sphere measure
+is bounded above and below by positive constants and $\E Y=0$.
+Writing $Y=(V,C)$, set
+\[
+ C_V=\E VV^\top,\qquad
+ d_{\rm eff}=\operatorname{tr}(C_V)/\lambda_{\max}(C_V).
+\]
+GF protects all fixed quantiles if $d_{\rm eff}>4$ and the mean
+if $d_{\rm eff}>7$. Finite-$k$ GD protects all fixed quantiles if
+$(1-2/k)d_{\rm eff}>4$. One-step GD fails protection of every
+nontrivial quantile $q>\Prob(1-C\le\epsilon)$.
+
+For the particular noncentered family with density
+$\rho_\beta(y)=1+\beta y_{d+1}$, $-1<\beta<1$, the exact
+all-fixed-quantile classification is
+\[
+\begin{array}{c|c|c}
+ &\mathrm{GF}&\mathrm{GD}_k\\ \hline
+\beta<0&\text{protected}&\text{protected for every }k\\
+\beta=0&\text{protected}&d(1-2/k)>4\\
+\beta>0&\text{unprotected}&\text{unprotected for every }k.
+\end{array}
+\]
+The statements hold for every finite initialization. In the failure
+regions every budget is exceeded at a natural-density-one set of
+history lengths for the above nontrivial quantiles, although each
+finite-history query remains almost surely learnable.
+\end{theorem}
+
+The centered sufficient conditions do not classify arbitrary
+anisotropy. The biased family has the same raw second moment for all
+$\beta$, showing that a task mean can change infinite-history
+protection even when that moment is unchanged.
+
+\subsection{Changes in learning speed within a protected regime}
+
+\begin{theorem}[Task alignment without limiting spectral collapse]
+\label{thm:orientation}
+Let
+\[
+ F(u,w)=R(w)\operatorname{diag}(\sqrt{\kappa_1},\sqrt{\kappa_2})u,
+ \qquad \kappa_1>\kappa_2>0,
+\]
+where $u\in\R^2$, $w\in\R$, and $R(w)$ is planar rotation.
+All three parameters are trained. Draw
+$Y=(\cos\phi,\sin\phi)$ with density
+$(1+\beta\cos2\phi)/(2\pi)$, $0<\beta<1$, and initialize
+$u_0=0$, $0<w_0<\pi/2$. Fix a finite integer $k$ and put
+$t_\eta=k\eta$, $N_\eta=\lfloor s/t_\eta^2\rfloor$.
+For $s$ in a fixed finite slow-time window, the actual historical
+endpoints converge in probability, as $\eta\downarrow0$, to
+$(0,w_{\rm F}(s))$ and $(0,w_{\rm D}(s))$, respectively, where
+\begin{align*}
+ w_{\rm F}(s)&=\arctan(\tan w_0\,e^{-2\lambda s}),\\
+ w_{\rm D}(s)&=\arctan(\tan w_0\,
+                         e^{-2(1-1/k)\lambda s}),\\
+ \lambda&=\beta(\kappa_1-\kappa_2)/8.
+\end{align*}
+For each fixed $s>0$ and sufficiently small fixed $a>0$, with
+$\epsilon=1/2-a$, the original query means satisfy, for all
+sufficiently small $\eta$,
+\[
+ \E\tau_{N_\eta,\epsilon}^{0,t_\eta}
+ <\E\tau_{N_\eta,\epsilon}^{\eta,t_\eta}.
+\]
+The two eigenvalues of the prediction kernel at the limiting
+endpoints are always $\kappa_1,\kappa_2$. Both optimizers retain
+protection at each sufficiently small fixed admissible step and dwell.
+\end{theorem}
+
+This comparison changes $t$ with $\eta$ and concerns a finite slow-time
+window. The full finite-step kernel includes the derivative with
+respect to $w$; only its limiting endpoint spectrum is constant.
+
+\subsection{A fixed-step reverse example}
+
+\begin{theorem}[GD protection without GF protection]
+\label{thm:reverse}
+Let $\mu=(\delta_{e_1}+\delta_{e_2})/2$ and
+$f_{a,b}(x)=a(x_1+bx_2)$. Set $c=999/1000$ and draw the task-value
+vector uniformly from $(c,1)$ and $(-c,1)$. Thus
+\[
+ L_\sigma(a,b)=\bigl[(a-\sigma c)^2+(ab-1)^2\bigr]/4.
+\]
+Take $\eta=11/10$. There exists a common finite integer $K_*$
+such that, for $t=\eta K_*$ and every initialization in
+\[
+ \mathcal K=\{(a,b):|a|\le1/2,
+                   |b+(11/20)a|\le7/40\},
+\]
+both GF and GD initially learn both tasks. GD has a deterministic
+history- and query-uniform learning-time bound at every positive
+accuracy. However, at $\epsilon_0=c^2/8$,
+\[
+ \Prob\{\tau_{1,\epsilon_0}^{0,t}=\infty\mid\theta_0\}\ge1/2.
+\]
+Hence the same conditional mean and every fixed quantile $q>1/2$
+are protected by GD and unprotected by GF. For standard Gaussian
+initialization,
+\[
+ \Prob\{(a_0,b_0)\in\mathcal K\}
+ \ge\frac7{40\pi}e^{-19/320}>0.05249.
+\]
+\end{theorem}
+
+This shared gate differs from the untied model of
+Theorem~\ref{thm:linear}. GD decreases the current loss throughout
+the certified region. The fixed-step reverse example is compatible
+with zero-step lower semicontinuity.
+
+\subsection{Diagnostic boundaries}
+
+\begin{theorem}[Affine predictors protect both stable GD and GF]
+\label{thm:affine}
+Let the finite-dimensional prediction map be $F(\theta)=b+A\theta$,
+with fixed $A,b$, and normalized bounded targets. Suppose the initial
+point learns almost every supported task to every positive accuracy.
+Then GF and every GD step
+$0<\eta<2/\|AA^*\|$ have a deterministic, history-independent
+query-time bound at each positive accuracy and fixed $t=k\eta$.
+Thus the mean and all fixed quantiles are protected. If $A=0$, the
+learnability assumption makes every task already fitted.
+\end{theorem}
+
+This elementary case follows by contraction on $\operatorname{ran}A$.
+It describes an exactly fixed kernel; a finite-time infinite-width
+approximation alone does not establish its all-history hypotheses.
+
+\begin{theorem}[Parameter collapse can coexist with protection]
+\label{thm:quadratic-boundary}
+Let $F(b,u)=b+\|u\|^2$, $u\in\R^m$, $m\ge2$, and draw $Y=\pm a$
+fairly, $0<a\le1$. Fix any finite initialization and write
+\begin{gather*}
+ r_0=\|u_0\|^2,\quad M=\max\{a,|b_0+r_0|\},\\
+ K=r_0e^{4(M-b_0)},\\
+ \eta_0=\min\{(8M)^{-1},[2(1+5K)]^{-1}\}.
+\end{gather*}
+For any $t>0$ and $\eta=t/k\le\eta_0$, actual GD satisfies
+\begin{gather*}
+ \E\|u_N\|^2\le
+ K\left(\frac{1+e^{-\eta^2a^2}}2\right)^N,\\
+ u_N\longrightarrow0\quad\text{almost surely}.
+\end{gather*}
+Nevertheless, with
+$A_\epsilon=\log_+(2M/\sqrt{2\epsilon})$, every historical word
+and query satisfy
+\[
+ \tau_{N,\epsilon}^{0,t}\le A_\epsilon,\qquad
+ \tau_{N,\epsilon}^{\eta,t}\le A_\epsilon+\eta.
+\]
+All actual parameters $b,u$ are trained. Both optimizers protect the
+mean and all fixed quantiles.
+\end{theorem}
+
+\begin{theorem}[Selective spectral collapse can coexist with protection]
+\label{thm:spectral-boundary}
+Let $f_{A,B}(x)=BAx$, $A,B\in\R^{d\times d}$, with uniform
+input law on $e_1,\ldots,e_d$. Fix $1\le r<d$ and $0<a<b\le1$.
+Tasks have coefficient matrices
+$\operatorname{diag}(\xi_1,\ldots,\xi_r,0,\ldots,0)$, with
+any fixed non-Dirac law on $[a,b]^r$. Initialize
+\[
+ A_0=B_0=\operatorname{diag}
+ (\sqrt{p_1},\ldots,\sqrt{p_r},
+  \sqrt{q_{r+1}},\ldots,\sqrt{q_d}),
+\]
+Here $p_i\in[a,b]$ and all $q_i$ are strictly positive. Put
+$M=\max\{b,q_{r+1},\ldots,q_d\}$. For GF and every fixed GD
+step with $\eta M/d\le1/4$, the full prediction Gram matrix at
+historical endpoints has $(d-r)^2$ eigenvalues of order $N^{-1}$
+on a fixed prediction subspace. Its remaining eigenvalues are bounded
+below by $a/d$. Both optimizers nevertheless admit a deterministic
+query-time bound independent of history length and protect the mean
+and all fixed quantiles.
+\end{theorem}
+
+The collapsing directions are not excited by the task distribution.
+Together with Theorem~\ref{thm:quadratic-boundary}, this separates
+parameter or spectral degeneration from an actual loss of plasticity.
+The initialization is a balanced diagonal family; no Gaussian
+coverage claim accompanies this boundary example.

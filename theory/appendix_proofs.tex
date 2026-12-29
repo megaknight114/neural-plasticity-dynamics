@@ -1,0 +1,1093 @@
+\section{Proof of Theorem~\ref{thm:pointwise}}\label{app:pointwise}
+
+Fix $\epsilon>0$ and $\delta\in(0,1)$. All probabilities are conditional
+on the fixed initialization unless explicitly taken only over the new
+task. We first establish finite-time continuity for a single task and
+then obtain a uniform budget on $K$.
+
+\subsection{Finite-time query continuity}
+For a fixed task $Y$, let $\Phi_Y^\eta(u;\theta)$ denote the actual
+query parameters at time $u$ when starting from $\theta$. The allowed
+times are $\mathcal T_0=[0,\infty)$ for gradient flow and
+$\mathcal T_\eta=\{0,\eta,2\eta,\ldots\}$ for $\eta>0$.
+For each finite budget $B>0$, define
+\[
+m_B(\theta,Y)=\min_{u\in\mathcal T_\eta\cap[0,B]}
+\mathcal L_Y\bigl(\Phi_Y^\eta(u;\theta)\bigr).
+\]
+For gradient descent this is the minimum of finitely many continuous
+functions of $\theta$. For gradient flow, nonnegativity of the loss and
+the energy identity imply global existence: at a putative finite
+maximal time, the finite-energy trajectory is Cauchy and can be
+extended by local existence. Local Lipschitz continuity of the gradient
+then gives continuous dependence on the initial state, uniformly on
+$[0,B]$ in a neighborhood of each starting point. Hence $m_B(\theta,Y)$
+is continuous in $\theta$ for either optimization rule and for every
+$Y$ in the full-measure set of tasks with $C^2$ loss. In particular,
+no common-in-task derivative bounds are needed.
+
+\subsection{A common budget on the compact region}
+Define the strict-success probability
+\[
+s_B(\theta)=\Prob_{Y\sim\mathcal D}\bigl(m_B(\theta,Y)<\epsilon\bigr).
+\]
+If $\theta_j\to\theta$, continuity of $m_B$ implies
+\[
+\boldsymbol 1_{\{m_B(\theta,Y)<\epsilon\}}
+\le\liminf_{j\to\infty}
+\boldsymbol 1_{\{m_B(\theta_j,Y)<\epsilon\}}
+\quad\text{for }\mathcal D\text{-almost every }Y.
+\]
+Fatou's lemma shows that $s_B$ is lower semicontinuous. For each
+$\theta\in K$, the learnability assumption applied, for example, at
+accuracy $\epsilon/2$ yields
+\[
+s_n(\theta)\uparrow1\qquad\text{as integers }n\to\infty.
+\]
+Thus the increasing relatively open sets
+\[
+U_n=\{\theta\in K:s_n(\theta)>1-\delta\},\qquad n\in\N,
+\]
+cover $K$. A finite subcover and monotonicity give one integer $B$ such
+that $U_B=K$. This budget is independent of $N$.
+
+Let $\nu_N$ be the conditional law of $\theta_N$ given $\theta_0$.
+It is supported on $K$, and the new task is independent of $\theta_N$.
+Since strict success by budget $B$ implies that the actual first-hit
+time at threshold $\epsilon$ is at most $B$,
+\[
+\begin{aligned}
+\Prob\bigl(\tau_{N,\epsilon}^{\eta,t}(\theta_0)\le B\mid\theta_0\bigr)
+&\ge\int_K s_B(\theta)\,\nu_N(d\theta)\\
+&\ge1-\delta
+\end{aligned}
+\]
+for every $N\ge0$. Consequently
+\[
+C_\eta^{\mathsf S_\delta}(\epsilon)
+=\sup_{N\ge0}\mathsf S_\delta\bigl(P_{N,\epsilon}^{\eta,t}(\theta_0)\bigr)
+\le B<\infty.
+\]
+The task-null set of exceptions in pointwise learnability may depend on
+$\theta$; the proof does not intersect these sets over uncountably many
+starting states.\hfill$\square$
+
+\section{Proof of Theorem~\ref{thm:limit}}\label{app:limit}
+All quantities below may take the value $\infty$. The argument uses nonnegative $C^2$ task losses on a finite-dimensional Euclidean parameter space and a common coupling of tasks across optimizers. It retains the IID setup, although independence is not needed for this comparison.
+
+\subsection{Global existence for every task}
+The loss gradient is locally Lipschitz, so local existence and uniqueness hold. Along the maximal gradient-flow solution,
+\begin{equation}\label{eq:energy}
+\mathcal L_Y(\theta(s))+\int_0^s\|\dot\theta(u)\|^2\,du
+=\mathcal L_Y(\theta(0)).
+\end{equation}
+If the maximal forward time were a finite $T$, Cauchy--Schwarz would give, for $0\le u<v<T$,
+\[
+\|\theta(v)-\theta(u)\|
+\le\sqrt{v-u}\left(\int_u^v\|\dot\theta(s)\|^2\,ds\right)^{1/2}
+\le\sqrt{(v-u)\mathcal L_Y(\theta(0))}.
+\]
+Thus the trajectory is bounded and has a finite limit at $T$. Local existence at that limit extends it, a contradiction. Every task flow is therefore global, and so is any finite concatenation of historical tasks followed by the query. No all-history parameter bound is assumed.
+
+\subsection{Euler convergence for each fixed finite history}
+Couple all step sizes through one historical sequence and one fresh task. Fix $N$, a realization of these tasks, and a finite query horizon $T$. The gradient-flow trajectory on $[0,Nt+T+1]$ is compact. On a compact neighborhood of its image, each of the finitely many vector fields is bounded and Lipschitz. Choose common bounds $M$ and $K$ for this finite collection.
+
+On an interval without a task switch, the Euler grid error obeys
+\[
+e_{j+1}\le(1+K\eta)e_j+\frac{KM}{2}\eta^2
+\]
+as long as the iterates stay in that neighborhood. The truncation estimate follows by integrating the vector-field difference along the exact solution. Discrete Gronwall and a first-exit bootstrap show that, for sufficiently small steps, the iterates stay in the neighborhood and converge uniformly on the fixed interval. The polygonal interpolation has the same property. The extra unit of horizon allows the last interpolation segment to straddle the specified query endpoint.
+
+Since $\eta_k=t/k$, switches align exactly with the discrete grid. Apply the finite-interval estimate successively across the finitely many historical tasks and the query. Thus the interpolated query parameter paths, and their losses, converge uniformly on every fixed $[0,T]$. Constants may depend on $N$, the realization, and $T$; no uniformity in these quantities is asserted.
+
+\subsection{The actual first-hit time is lower semicontinuous}
+For fixed $N$ and task realization, write $\tau_0$ for the gradient-flow first hit and $\tau_k$ for the step-$t/k$ grid first hit. Then
+\begin{equation}\label{eq:pathwise-lsc}
+\tau_0\le\liminf_{k\to\infty}\tau_k.
+\end{equation}
+If the right side is infinite this is immediate. Otherwise take a subsequence of finite grid hit times converging to a finite $s$ and fix $T>s$. Each corresponding discrete query loss is at most $\epsilon$. Uniform finite-horizon loss convergence and continuity of the gradient-flow loss yield
+\[
+\mathcal L_{Y_*}(\vartheta_N^0(s))\le\epsilon.
+\]
+Hence $\tau_0\le s$. The argument uses actual discrete grid hits, not the interpolant's first hits. No strict-crossing or non-tangency condition is needed for this inequality.
+
+\subsection{Mean and the history supremum}
+Fatou's lemma for nonnegative extended random variables gives, for every fixed $N$,
+\begin{align*}
+\E[\tau_{N,\epsilon}^{0,t}\mid\theta_0]
+&\le\E[\liminf_k\tau_{N,\epsilon}^{t/k,t}\mid\theta_0]\\
+&\le\liminf_k\E[\tau_{N,\epsilon}^{t/k,t}\mid\theta_0]
+\le\liminf_k C_{t/k}^{\mathsf S_{\mathrm{mean}}}(\epsilon).
+\end{align*}
+The last bound is independent of $N$. Taking the supremum on the left proves~\eqref{eq:lsc} for the mean. This is a supremum--liminf inequality, not an interchange of limits.
+
+\subsection{Fixed quantiles}
+For arbitrary nonnegative extended random variables with $Z_0\le\liminf_k Z_k$ almost surely, let
+\[
+Q_q(Z)=\inf\{s\ge0:\Prob(Z\le s)\ge q\},\qquad q\in(0,1).
+\]
+We show that
+\begin{equation}\label{eq:quantile-lsc}
+Q_q(Z_0)\le\liminf_k Q_q(Z_k).
+\end{equation}
+Only a finite right side needs consideration. Pass to a subsequence with $Q_q(Z_k)\to C<\infty$. For every $h>0$, eventually $Q_q(Z_k)<C+h$, and therefore $\Prob(A_k)\ge q$ for $A_k=\{Z_k\le C+h\}$. On $\limsup_k A_k$, a subsequence of $Z_k$ is at most $C+h$, so $Z_0\le\liminf_k Z_k\le C+h$. Consequently
+\[
+\Prob(Z_0\le C+h)\ge\Prob(\limsup_k A_k)
+\ge\limsup_k\Prob(A_k)\ge q.
+\]
+Letting $h\downarrow0$ and using continuity of probability on nested events gives $\Prob(Z_0\le C)\ge q$, proving~\eqref{eq:quantile-lsc} without an atom-free assumption.
+
+Apply this comparison to~\eqref{eq:pathwise-lsc}, with $q=1-\delta$, at each fixed $N$. It yields
+\[
+\mathsf S_\delta(P_{N,\epsilon}^{0,t}(\theta_0))
+\le\liminf_k\mathsf S_\delta(P_{N,\epsilon}^{t/k,t}(\theta_0))
+\le\liminf_k C_{t/k}^{\mathsf S_\delta}(\epsilon).
+\]
+Taking the supremum over $N$ proves~\eqref{eq:lsc} for fixed quantiles. If $C_0^{\mathsf S}(\epsilon)=\infty$, the inequality forces $C_{t/k}^{\mathsf S}(\epsilon)\to\infty$ in the extended sense, while allowing each positive-step bound to be individually finite.\hfill$\square$
+
+\section{Proof of Theorem~\ref{thm:initial-progress}}\label{app:initial-progress}
+
+Fix the initialization, the historical duration $t$, and a confidence
+level $q=1-\delta\in(0,1)$ for which protection holds at every positive
+accuracy. All probabilities and expectations in this proof are
+conditional on this initialization. Write
+$\mathcal H=L^2(\mu;\R^r)$ and regard tasks as elements of this
+separable Hilbert space, identifying target functions that agree
+$\mu$-almost everywhere.
+
+\subsection{Uniform concentration bound for an unseen task}
+For $\epsilon>0$, define
+\begin{equation}\label{eq:task-concentration}
+\rho_{\mathcal D}(\epsilon)
+:=\sup_{g\in\mathcal H}
+\Prob_{Y\sim\mathcal D}
+\left(\frac12\|g-Y\|_{\mathcal H}^2\le\epsilon\right).
+\end{equation}
+We claim that $\rho_{\mathcal D}(\epsilon)\to0$ as
+$\epsilon\downarrow0$. Let $Y,Y'$ be independent with law
+$\mathcal D$. If both lie in a ball of radius $\sqrt{2\epsilon}$
+around the same $g$, then
+$\|Y-Y'\|_{\mathcal H}^2\le8\epsilon$. Independence therefore gives,
+for every $g$,
+\[
+\Prob\left(\tfrac12\|g-Y\|_{\mathcal H}^2\le\epsilon\right)^2
+\le\Prob\left(\|Y-Y'\|_{\mathcal H}^2\le8\epsilon\right).
+\]
+Taking the supremum and then decreasing $\epsilon$ to zero yields
+\[
+\rho_{\mathcal D}(\epsilon)^2
+\le\Prob\left(\|Y-Y'\|_{\mathcal H}^2\le8\epsilon\right)
+\longrightarrow\Prob(Y=Y')
+=\int_{\mathcal H}\mathcal D(\{y\})\,\mathcal D(dy)=0.
+\]
+The final equality uses nonatomicity in $\mathcal H$. In particular,
+choose and fix $\epsilon>0$ such that
+\begin{equation}\label{eq:concentration-gap}
+\rho_{\mathcal D}(\epsilon)<q.
+\end{equation}
+This bound applies to every network prediction $f_\theta$, since the
+finite-loss assumption and $Y\in\mathcal H$ imply $f_\theta\in\mathcal H$.
+It also applies after mixing over any starting-state law independent
+of the new task.
+
+\subsection{Finite-time dissipation and dependence on the starting state}
+For a task in the full-measure set with $C^2$ loss, write
+$\Phi_Y(u;\theta)$ for its gradient-flow solution starting at
+$\theta$. Local existence and uniqueness follow because the gradient
+is locally Lipschitz. Along the maximal solution,
+\begin{equation}\label{eq:progress-energy}
+d_s(\theta,Y)
+:=\mathcal L_Y(\theta)
+-\mathcal L_Y\bigl(\Phi_Y(s;\theta)\bigr)
+=\int_0^s
+\left\|\nabla\mathcal L_Y\bigl(\Phi_Y(u;\theta)\bigr)\right\|^2\,du
+\ge0.
+\end{equation}
+The same finite-energy argument as in Appendix~\ref{app:limit}
+gives global existence. Explicitly, for $0\le u<v<T$ before a
+putative finite maximal time,
+\[
+\|\Phi_Y(v;\theta)-\Phi_Y(u;\theta)\|
+\le\sqrt{(v-u)\mathcal L_Y(\theta)}.
+\]
+The trajectory has a finite limit as $u\uparrow T$, and local
+existence at that limit extends it. Continuous dependence on the
+starting state is uniform over each fixed compact time interval
+near any given starting point. Hence $d_s(\theta,Y)$ is continuous
+in $\theta$ for every fixed $s$ and almost every $Y$.
+
+For any fixed $s>0$, define the bounded function
+\begin{equation}\label{eq:bounded-progress}
+b_s(\theta)=
+\E_{Y\sim\mathcal D}\min\{1,d_s(\theta,Y)\}.
+\end{equation}
+It is continuous by dominated convergence. The bounded truncation
+avoids any need for uniform integrability of losses or gradients.
+Nonnegativity and~\eqref{eq:progress-energy} show that
+\[
+b_s(\theta)=0
+\quad\Longleftrightarrow\quad
+\nabla\mathcal L_Y(\theta)=0
+\quad\text{for }\mathcal D\text{-almost every }Y.
+\]
+Indeed, zero dissipation makes the continuous squared-gradient
+integrand vanish on $[0,s]$; conversely, uniqueness makes a trajectory
+starting at a stationary point constant. This zero set is independent
+of the particular choice of $s>0$.
+
+\subsection{Vanishing initial gradients force stationary limit states}
+For either optimizer, define
+\[
+b(\theta)=\E_{Y\sim\mathcal D}
+\min\{1,\|\nabla\mathcal L_Y(\theta)\|^2\}.
+\]
+This function is bounded and continuous by dominated convergence.
+It vanishes exactly when $\nabla\mathcal L_Y(\theta)=0$ for
+$\mathcal D$-almost every $Y$. The truncation is used only in the
+proof and requires no gradient integrability assumption.
+
+Suppose the infimum in~\eqref{eq:initial-gradient} is zero. Choose
+indices $N_j$ with
+$\E\|\nabla\mathcal L_{Y_*}(\theta_{N_j})\|^2\to0$.
+The indices may repeat. Write $\nu_N=\Law(\theta_N\mid\theta_0)$.
+Tightness gives a subsequence $\nu_{N_j}\Rightarrow\nu$. Independence
+of the query gives
+\[
+0\le\int b\,d\nu_{N_j}
+\le\E\|\nabla\mathcal L_{Y_*}(\theta_{N_j})\|^2\longrightarrow0.
+\]
+Thus $\int b\,d\nu=0$. For $\nu\otimes\mathcal D$-almost every
+$(\theta,Y)$, the initial gradient is zero. The gradient-flow solution
+and every gradient-descent iterate on task $Y$ then remain equal to
+$\theta$.
+
+\subsection{Finite-budget success and the contradiction}
+For $\eta>0$, put
+$F_Y(\theta)=\theta-\eta\nabla\mathcal L_Y(\theta)$ and define
+\[
+h_{B,\epsilon}(\theta)=
+\Prob_Y\!\left(\min_{0\le j\le\lfloor B/\eta\rfloor}
+\mathcal L_Y(F_Y^j(\theta))\le\epsilon\right).
+\]
+For $\eta=0$, define instead
+\[
+h_{B,\epsilon}(\theta)=
+\Prob_Y\bigl(\mathcal L_Y(\Phi_Y(B;\theta))\le\epsilon\bigr).
+\]
+Both expressions give the true first-hit success probability by
+budget $B$. In the flow case this uses monotonicity of the loss.
+For each admissible task, the loss at a fixed flow time and the
+minimum of finitely many discrete-iterate losses are continuous in
+$\theta$. Their closed-sublevel indicators are upper semicontinuous.
+Reverse Fatou for bounded indicators therefore makes $h_{B,\epsilon}$
+bounded and upper semicontinuous. Portmanteau yields
+\begin{align}
+\limsup_j\Prob(\tau_{N_j,\epsilon}^{\eta,t}\le B\mid\theta_0)
+&\le\int h_{B,\epsilon}\,d\nu\nonumber\\
+&=\int\Prob_Y(\mathcal L_Y(\theta)\le\epsilon)\,\nu(d\theta)
+\nonumber\\
+&\le\rho_{\mathcal D}(\epsilon)<q.
+\label{eq:progress-success-limit}
+\end{align}
+Protection supplies $C=C_\eta^{\mathsf S_\delta}(\epsilon)<\infty$.
+For any $B>C$, every history length instead has success probability
+at least $q$, a contradiction. The infimum
+in~\eqref{eq:initial-gradient} is therefore positive. A finite
+positive constant below that infimum exists even when some or all
+of the expectations are infinite. This proves the theorem.
+
+\subsection{The gradient-flow and stable-step progress conclusions}
+For gradient flow, fix any $s>0$. If the infimum of
+$\E d_s(\theta_N,Y_*)$ were zero, take a subsequence along which it
+vanishes and a weak limit $\nu$ of its historical endpoint laws.
+The bounded continuous function $b_s$ in~\eqref{eq:bounded-progress}
+satisfies
+\[
+0\le\int b_s\,d\nu_{N_j}\le\E d_s(\theta_{N_j},Y_*)\to0.
+\]
+Hence $\nu$ is again concentrated on points stationary for almost
+every task. The finite-budget contradiction just proved applies
+without change. This proves~\eqref{eq:initial-progress} for every
+fixed $s>0$, without any uniform integrability assumption or a
+positive bound uniform as $s\downarrow0$.
+
+For a positive step, write $g=\nabla\mathcal L_Y(\theta)$.
+Taylor's integral formula gives
+\[
+\mathcal L_Y(\theta)-\mathcal L_Y(\theta-\eta g)
+=\eta\|g\|^2-\eta^2\int_0^1(1-u)
+ g^\top\nabla^2\mathcal L_Y(\theta-u\eta g)g\,du.
+\]
+If the stated Hessian bound holds on every relevant update segment,
+this is at least $\eta(1-\eta L/2)\|g\|^2$. Subsequent updates are
+also nonincreasing in loss. Consequently, for every integer $j\ge1$,
+\[
+\inf_N\E[\mathcal L_{Y_*}(\theta_N)
+-\mathcal L_{Y_*}(\vartheta_N(j\eta))]
+\ge\eta(1-\eta L/2)c>0.
+\]
+The bound is on update times; no update occurs before time $\eta$.
+\hfill$\square$
+
+\input{appendix_gradient_attenuation}
+
+\input{appendix_scale_invariance}
+
+\section{Width-One Case of Theorem~\ref{thm:linear}}\label{app:linear}
+
+This appendix treats $m=1$, with $a\in\R$ and $w\in\R^d$. We first prove protection of all fixed quantiles after at least one historical task for every nonbalanced initialization in the active input space. Almost-everywhere initial learnability then incorporates $N=0$. Write $\log_+(z)=\max\{0,\log z\}$ for $z>0$, with $\log_+(0)=0$.
+
+\subsection{Reduction to the active input space}
+Let $\Sigma=\E_\mu[XX^\top]$ and let $V=\operatorname{range}\Sigma$ have dimension $d_0$. Let $U\in\R^{d\times d_0}$ have orthonormal columns spanning $V$. Every vector in $\ker\Sigma$ has zero squared projection on $X$ in expectation, so $X=UZ$ almost surely, where $Z=U^\top X$. Thus
+\[
+f_{a,w}(X)=a(U^\top w)^\top Z,\qquad Y_\beta(X)=(U^\top\beta)^\top Z.
+\]
+The component of $w$ in $V^\perp$ has identically zero gradient and stays fixed. The active variables follow the original Euclidean gradient flow in these orthonormal coordinates. The projected teacher law has a bounded-support Lebesgue density by Fubini, and $\E[ZZ^\top]$ is positive definite. No whitening or change of metric is involved.
+
+If $d_0=0$, all predictions and realizable linear targets vanish almost surely, so all learning times are zero. If $d_0=1$, write the active hidden weight as $v$ and let $\lambda=\E[Z^2]>0$. The invariant $c=v^2-a^2$ gives $a^2+v^2\ge|c|$. For $p=av$,
+\[
+\dot p=-\lambda(a^2+v^2)(p-\beta).
+\]
+For $|\beta|\le B$, every historical and query trajectory has $|p|\le R:=\max\{|p_0|,B\}$. If $c\ne0$,
+\[
+\dot{\mathcal L}_\beta\le-2\lambda|c|\mathcal L_\beta,
+\qquad \tau_{N,\epsilon}^{0,t}\le\frac{1}{2\lambda|c|}
+\log_+\frac{\lambda(R+B)^2}{2\epsilon}.
+\]
+The exceptional set $c=0$ is Lebesgue-null. Henceforth $d_0\ge2$; relabel the active dimension as $d$ and its positive-definite second moment as $\Sigma$.
+
+\subsection{Conservation and a common compact set}
+Write $p=aw$, $g=\Sigma(p-\beta)$, and $\mathcal L_\beta=\frac12(p-\beta)^\top\Sigma(p-\beta)$. Direct differentiation gives
+\begin{equation}\label{eq:linear-gf}
+\dot a=-w^\top g,\qquad \dot w=-ag,\qquad
+\dot p=-(a^2I+ww^\top)g.
+\end{equation}
+Thus $c=\|w\|^2-a^2$ is conserved for every task and across switches. Put $\lambda_-=\lambda_{\min}(\Sigma)>0$, $\lambda_+=\lambda_{\max}(\Sigma)$, and choose $B<\infty$ with $\|\beta\|\le B$ almost surely. For $r=\|p\|>0$, the identity $ww^\top p=\|w\|^2p$ yields
+\[
+\dot r=(a^2+\|w\|^2)\frac{p^\top\Sigma(\beta-p)}{r}
+\le(a^2+\|w\|^2)(\lambda_+B-\lambda_-r).
+\]
+A first-exit argument shows that all historical and query states lie in
+\begin{equation}\label{eq:compact-set}
+K_c=\{(a,w):\|w\|^2-a^2=c,\ \|aw\|\le R\},\qquad
+R=\max\left\{\|a_0w_0\|,\frac{\lambda_+}{\lambda_-}B\right\}.
+\end{equation}
+Since $a^2+\|w\|^2=\sqrt{c^2+4\|aw\|^2}$, this set is compact. The polynomial vector field therefore has a global solution for every finite history and the entire query. Every query starts with loss at most $\overline L=\lambda_+(R+B)^2/2$.
+
+If $c<0$, then $a^2\ge-c$ and
+\[
+\dot{\mathcal L}_\beta=-g^\top(a^2I+ww^\top)g
+\le-2(-c)\lambda_-\mathcal L_\beta.
+\]
+Hence, for every history and query,
+\begin{equation}\label{eq:negative-c}
+\tau_{N,\epsilon}^{0,t}\le\frac{1}{2(-c)\lambda_-}
+\log_+\frac{\overline L}{\epsilon}.
+\end{equation}
+It remains to treat $c>0$.
+
+\subsection{Almost-everywhere learnability of a fixed query}
+The conserved surface $M_c=\{(a,w):\|w\|^2-a^2=c\}$ is a smooth $d$-dimensional manifold, with induced surface measure $\sigma_c$. The vector field~\eqref{eq:linear-gf} is tangent to it and is the negative gradient of the restricted loss in the induced Euclidean metric.
+
+Fix $\beta\ne0$ and set $b=\Sigma\beta$. There are precisely two zero-loss critical points, satisfying $aw=\beta$, and the compact saddle manifold
+\[
+S_\beta=\{(a,w):a=0,\ \|w\|^2=c,\ w^\top b=0\}.
+\]
+At the minima, $a^2$ is the positive root of $z^2+cz-\|\beta\|^2=0$ and the two signs of $a$ specify the two points. No other critical points exist: the full gradient is tangent to $M_c$, and $a\ne0$ at a critical point forces $g=0$.
+
+At a minimum, the differential $J=[w,\ aI_d]$ of $p=aw$ is injective on $T_\theta M_c$. Indeed, $J(\dot a,\dot w)=0$ implies $\dot w=-w\dot a/a$, and the tangent constraint $w^\top\dot w-a\dot a=0$ then forces both variations to vanish. Thus the restricted loss Hessian is positive definite. At a point of $S_\beta$, the two normal directions to $S_\beta$ within $M_c$ are the readout direction and $b/\|b\|$ in hidden coordinates. In this orthonormal pair the restricted Hessian is
+\begin{equation}\label{eq:saddle-hessian}
+\begin{pmatrix}w^\top\Sigma w&-\|b\|\\-\|b\|&0\end{pmatrix}.
+\end{equation}
+Its determinant is negative; there is one positive and one negative eigenvalue. The other $d-2$ directions are tangent to $S_\beta$ and have zero Hessian. Compactness makes the nonzero normal eigenvalues uniformly separated from zero for this fixed query. Thus $S_\beta$ is normally hyperbolic with one stable and one unstable normal direction.
+
+Every forward trajectory is bounded. Loss dissipation gives
+\[
+\mathcal L_\beta(\theta(s))+
+\int_0^s\|\nabla\mathcal L_\beta(\theta(u))\|^2\,du
+=\mathcal L_\beta(\theta(0)).
+\]
+On the compact trajectory, the squared gradient norm is uniformly continuous. Its integrability therefore implies that it tends to zero: otherwise disjoint intervals with uniformly positive integrals would contradict the displayed identity. The omega-limit set is nonempty, compact, connected, contained in the critical set, and has a single loss value. Hence it is either a zero-loss minimum or a subset of $S_\beta$.
+
+The stable-manifold theorem for compact normally hyperbolic invariant manifolds \citep{hps1977} gives a local stable manifold of dimension $(d-2)+1=d-1$. A trajectory approaching $S_\beta$ eventually stays in its local neighborhood and, after some integer time, lies in this local stable manifold. Its entire basin is contained in a countable union of inverse images of a $(d-1)$-dimensional manifold under smooth finite-time flow diffeomorphisms and is therefore $\sigma_c$-null. If a complete vector field is required in the local theorem, multiply by a smooth cutoff outside a neighborhood of $S_\beta$. This preserves the local argument; inverse flow maps are used only on their open existence domains.
+
+For $\beta=0$, $\dot a=-a w^\top\Sigma w$ and $\|w\|^2\ge c$ imply $|a(s)|\le|a(0)|e^{-c\lambda_-s}$. Compactness then gives $aw\to0$ from every state. Thus, for each fixed $\beta$ and $\epsilon>0$, dominated convergence gives
+\begin{equation}\label{eq:bad-volume}
+v_T(\beta):=\sigma_c\{\theta\in K_c:
+\mathcal L_\beta(\Phi_\beta^T(\theta))>\epsilon\}\longrightarrow0,
+\end{equation}
+where $\Phi_\beta^s$ is the true parameter flow and $\sigma_c(K_c)<\infty$. This fixed-query statement alone does not give uniformity over histories.
+
+\subsection{Nondegeneracy of the one-task endpoint map}
+Fix $t>0$ and define
+\[
+E_\theta(\beta)=\Phi_\beta^t(\theta),\qquad
+G(\theta,\beta)=\det[(D_\beta E_\theta)^\top D_\beta E_\theta].
+\]
+Polynomial vector fields and finite-time bounds imply real-analytic dependence on the state and teacher on neighborhoods of compact sets. The preceding bounds apply on each bounded teacher ball, so $G(\theta,\cdot)$ is analytic on all of $\R^d$. We show that it is not identically zero for any $\theta\in K_c$.
+
+\paragraph{Nonzero readout.} If $a\ne0$, choose the witness $\beta=aw$. The reference solution is constant. With $J=[w,\ aI_d]$ and $H=J^\top\Sigma J$, differentiating the flow yields
+\[
+D_\beta E_\theta=\left(\int_0^t e^{-sH}\,ds\right)J^\top\Sigma.
+\]
+The integral is positive definite and $J$ has rank $d$. Thus the endpoint derivative has rank $d$.
+
+\paragraph{Zero readout.} If $a=0$, let $w_0$ be the initial hidden vector, with $\|w_0\|^2=c$, and use $b=\Sigma\beta$ as teacher coordinates. Define
+\[
+Q=w_0^\top\Sigma w_0>0,\quad z=w_0^\top b,\quad
+A(s)=\frac{1-e^{-Qs}}{Q},\quad
+I_1(s)=\int_0^s A(v)\,dv,\quad I_2(s)=\int_0^s A(v)^2\,dv.
+\]
+The equations $\dot a=-a w^\top\Sigma w+w^\top b$ and $\dot w=ab-a^2\Sigma w$ have symmetry $(b,a,w)\mapsto(-b,-a,w)$. Solving the linear readout equation and substituting it into the hidden equation gives the analytic expansions
+\begin{align}
+a(s)&=A(s)z+O(\|b\|^3),\label{eq:endpoint-a}\\
+w(s)&=w_0+I_1(s)zb-I_2(s)z^2\Sigma w_0+O(\|b\|^4).
+\label{eq:endpoint-w}
+\end{align}
+The remainders may be differentiated on a fixed finite interval. At $b=h w_0$, use the teacher direction $w_0/\sqrt c$ and an orthonormal basis of $w_0^\perp$, and project the endpoint onto its readout coordinate and the hidden coordinates in $w_0^\perp$. The resulting derivative has block form
+\[
+\begin{pmatrix}
+A(t)\sqrt c+O(h^2)&O(h^2)\\
+O(h)&I_1(t)hc I_{d-1}+O(h^3)
+\end{pmatrix}.
+\]
+Its determinant is $A(t)\sqrt c[I_1(t)hc]^{d-1}+o(|h|^{d-1})$, nonzero for small nonzero $h$ because $A(t),I_1(t)>0$. The invertible map $\beta\mapsto b$ preserves rank. This proves the claim also at $a=0$.
+
+The witnesses need not lie in the task support: a nonzero analytic function on the connected domain $\R^d$ has a Lebesgue-null zero set. The common stationary origin is excluded by $c>0$.
+
+\subsection{Uniform absolute continuity of endpoint laws}
+Let $\mathcal B_B$ be a compact teacher ball containing the support of the density $\rho$. Set
+\[
+h(\zeta)=\sup_{\theta\in K_c}\Leb_d\{\beta\in\mathcal B_B:G(\theta,\beta)\le\zeta^2\}.
+\]
+Then $h(\zeta)\to0$ as $\zeta\downarrow0$. Otherwise take a violating sequence $\zeta_j\downarrow0$, $\theta_j\in K_c$, and extract $\theta_j\to\theta$. For almost every $\beta$, $G(\theta,\beta)>0$, so continuity gives $G(\theta_j,\beta)>\zeta_j^2$ eventually. Dominated convergence on the teacher ball contradicts a positive limiting sublevel volume.
+
+On $G>\zeta^2$, the smallest singular value of $D_\beta E_\theta$ is at least $b_1\zeta$, since the other singular values are uniformly bounded. Uniform second-derivative bounds imply local injectivity on teacher balls of radius $b_2\zeta$, with inverse Lipschitz constant at most $b_3/\zeta$. For precision, project the endpoint to the image of its derivative at the ball center. The projected derivative differs from the center derivative by at most half its minimum singular value, so integration along segments gives the asserted lower Lipschitz bound. It also bounds the inverse of the full endpoint map on this ball.
+
+A maximal separated net covers the good set with at most $b_4\zeta^{-d}$ such balls. Applying the Hausdorff-measure bound for each Lipschitz inverse gives, for measurable $A\subseteq K_c$,
+\begin{equation}\label{eq:volume-transport}
+\Leb_d\{\beta\in\mathcal B_B:E_\theta(\beta)\in A\}
+\le h(\zeta)+b_5\zeta^{-2d}\sigma_c(A),\qquad 0<\zeta\le1,
+\end{equation}
+uniformly over $\theta$. Constants depend on $K_c$, $t$, and the teacher ball. No global injectivity or global multiplicity bound is used.
+
+For the possibly unbounded density $\rho$, put $r(M)=\int_{\{\rho>M\}}\rho\,d\beta\to0$. Truncation gives
+\[
+\Prob(E_\theta(\beta)\in A)
+\le r(M)+Mh(\zeta)+Mb_5\zeta^{-2d}\sigma_c(A).
+\]
+Choose $M$ large, then $\zeta$ small, then $\sigma_c(A)$ small. There is therefore a nondecreasing $\omega:[0,\infty)\to[0,1]$ with $\omega(v)\to0$ as $v\downarrow0$ such that
+\begin{equation}\label{eq:uniform-ac}
+\sup_{\theta\in K_c}\Prob(E_\theta(\beta)\in A)\le\omega(\sigma_c(A)).
+\end{equation}
+For example, take the infimum of the preceding bound over $M\ge1$, $0<\zeta\le1$, capped at one. This is uniform absolute continuity of the whole family of endpoint laws.
+
+\subsection{Uniform query-time tails over all histories}
+For $N\ge1$, condition on the first $N-1$ old teachers. The final old task starts from a state in $K_c$ and has an independent teacher. Equation~\eqref{eq:uniform-ac} applies. Mixing over the earlier history preserves the same modulus for every $N$. The query teacher is independent of this entire history. Since query loss is nonincreasing,
+\[
+\{\tau_{N,\epsilon}^{0,t}>T\}
+=\{\mathcal L_{\beta_*}(\Phi_{\beta_*}^T(\theta_N))>\epsilon\}.
+\]
+Together with~\eqref{eq:bad-volume}, this gives
+\begin{equation}\label{eq:uniform-tail}
+\sup_{N\ge1}\Prob(\tau_{N,\epsilon}^{0,t}>T\mid\theta_0)
+\le\int\omega(v_T(\beta))\,\mathcal D_\beta(d\beta)\longrightarrow0,
+\end{equation}
+where $\mathcal D_\beta$ is the coefficient law inducing the task distribution. Dominated convergence needs no uniformity in $\beta$. Given $\delta\in(0,1)$, choose $T$ making the right side less than $\delta$. All post-history $(1-\delta)$-quantiles are then at most $T$. No stationarity or exchange of historical and query limits is required.
+
+\subsection{A common initialization set including $N=0$}
+For each $c>0$, fixed-query learnability and Fubini imply that at $\sigma_c$-almost every initial state on $M_c$, a fresh task has loss tending to zero almost surely. An exhaustion by compact sets handles the noncompact surface. The coarea formula for $(a,w)\mapsto\|w\|^2-a^2$, whose gradient is nonzero on $c>0$, gives the property at Lebesgue-almost every ambient positive-imbalance point. Negative-imbalance states satisfy~\eqref{eq:negative-c}, and $c=0$ is a proper polynomial zero set and is null.
+
+Take $\mathcal I_{\mu,\mathcal D}$ in active coordinates to be the nonbalanced states with almost-sure initial query loss convergence to zero. This full-measure set involves neither $t$ nor $\epsilon$ nor $\delta$. At each such state, every fixed initial-query quantile is finite at every positive accuracy. Its maximum with the post-history bound proves~\eqref{eq:linear-protection}. The same argument works for every $t>0$ at every state of this one set; no uncountable intersection of time-dependent full-measure events is taken.
+
+Lift the set to the ambient space by the orthogonal decomposition. Its complement remains null by Fubini; the rank-one and rank-zero cases were addressed above. Any nondegenerate Gaussian initialization is absolutely continuous and assigns this set probability one. This proves Theorem~\ref{thm:linear}. Uniform tightness alone does not imply a uniform first moment.\hfill$\square$
+
+\clearpage
+\section{Initial Local Information and Historical Learnability}
+\label{app:local-information}
+
+We record three supplementary results about information, exact reduction,
+and computation. The first concerns general smooth parameterizations,
+the second supplies a certificate for an already identified reduction,
+and the third concerns an explicit polynomial family.
+They retain the historical and new-task protocol of the setup.
+
+\begin{theorem}[Identical initial germs with different protection properties]
+\label{thm:initial-germ-boundary}
+There exist $C^\infty$ prediction maps $F_0,F_1:\R\to\R^2$ with
+$\|F_j(\theta)\|\le3/4$ for all $\theta$, using one input point,
+initialization $\theta_0=0$, and the common task law
+\[
+\mathcal D=\tfrac12\delta_{Y_+}+\tfrac12\delta_{Y_-},
+\qquad Y_\pm=(\pm1/2,0).
+\]
+Train all parameters by Euclidean gradient flow, with historical
+duration $t=4$. The maps agree on an open neighborhood of zero, and
+both tasks are learnable from zero to every accuracy $\epsilon>0$
+under both maps. Nevertheless:
+\begin{enumerate}
+\item For $F_0$, every history and new task satisfy
+\[
+\tau_{N,\epsilon}^{0,4}(0)
+\le \left[\log\frac{1}{\sqrt{2\epsilon}}\right]_+,
+\qquad N\ge0,\quad\epsilon>0.
+\]
+Thus its mean and every fixed quantile have plasticity protection on
+$\mathcal I=\{0\}$.
+\item For $F_1$, at $\epsilon_*=1/32$ and every $N\ge1$,
+\begin{equation}\label{eq:germ-exact-law}
+P_{N,\epsilon_*}^{0,4}(0)
+=\tfrac12\delta_0+2^{-N-1}\delta_{b_N}
+ +(\tfrac12-2^{-N-1})\delta_\infty,
+\qquad b_N=\log(4-2e^{-4N}).
+\end{equation}
+Its mean is infinite for every $N\ge1$, and each fixed quantile of
+confidence greater than $1/2$ is infinite for all sufficiently large
+$N$.
+\end{enumerate}
+At $\epsilon_*$, the initial new-task parameter, prediction, and loss
+trajectories of the two maps coincide up to their first hits, which
+both occur at time $\log2$ for either target.
+\end{theorem}
+
+\subsection{Construction and normalization}
+Put $a=1/2$. Choose a smooth $\alpha:\R\to[0,\pi/2]$ such that
+$\alpha(x)=0$ for $x\le3/10$ and $\alpha(x)=\pi/2$ for $x\ge2/5$.
+For example, with $B(v)=e^{-1/v}$ for $v>0$ and $B(v)=0$ otherwise, take
+\[
+\alpha(x)=\frac{\pi}{2}
+\frac{B(10x-3)}{B(10x-3)+B(4-10x)}.
+\]
+Let $\chi$ be an even smooth function taking values in $[0,1]$,
+equal to one on $[-3/5,3/5]$ and zero outside $[-3/4,3/4]$, and set
+$\psi(u)=\int_0^u\chi(v)\,dv$. Then $\psi(u)=u$ on $[-3/5,3/5]$
+and $|\psi(u)|\le3/4$. Define
+\[
+\gamma(x)=
+\bigl(a-(a-x)\cos\alpha(x),\ (a-x)\sin\alpha(x)\bigr),
+\qquad
+F_0(u)=(\psi(u),0),\quad F_1(u)=\gamma(\psi(u)).
+\]
+Both maps equal $(u,0)$ near zero.
+
+For $x\le3/10$, $\gamma(x)=(x,0)$. For $3/10\le x\le2/5$,
+write $r=a-x\in[1/10,1/5]$; then
+$\|\gamma(x)\|^2=a^2+r^2-2ar\cos\alpha(x)\le29/100<9/16$.
+For $2/5\le x\le3/4$, $\gamma(x)=(a,a-x)$ and
+$\|\gamma(x)\|^2\le5/16<9/16$. This proves the asserted global
+normalization. Take the input law to be a point mass at zero and
+the target functions to have the displayed constant values; all
+normalizations in the setup hold.
+
+\subsection{Actual task flows and capture}
+On $I=[-a,a]$ we have $\psi(\theta)=\theta$. Under $F_0$ the task
+equations are $\dot\theta=\pm a-\theta$, so $I$ is invariant for
+both tasks. Every historical endpoint belongs to $I$. A new-task
+residual starts with magnitude at most one and decays as $e^{-u}$,
+giving the first bound in the theorem for every accuracy.
+
+For $F_1$, throughout $I$,
+\[
+\mathcal L_{Y_+}(\theta)=\tfrac12(a-\theta)^2,
+\qquad \dot\theta=a-\theta\quad\text{under }Y_+.
+\]
+At the left endpoint of $I$, the negative-task field is zero and
+the positive-task field points inward; at the right endpoint both
+fields vanish. Uniqueness therefore makes $I$ invariant for both
+tasks. On the smaller interval $J=[2/5,1/2]$,
+\[
+F_1(\theta)=(a,a-\theta),\qquad
+\dot\theta=a-\theta\quad\text{under either task}.
+\]
+Consequently $J$ is invariant under every task sequence, while
+\[
+\mathcal L_{Y_-}(\theta)
+=\tfrac12\bigl(1+(a-\theta)^2\bigr)\ge\tfrac12,
+\qquad
+\mathcal L_{Y_+}(\theta)\le\tfrac1{200}.
+\]
+Once in $J$, a positive new task is already successful at
+$\epsilon_*$ and a negative new task never succeeds.
+
+Any positive historical block enters $J$ from every starting point
+of $I$: its endpoint satisfies
+\[
+\theta(4)=a+(\theta(0)-a)e^{-4}\ge a-e^{-4}>2/5.
+\]
+Here $e^4>10$ follows directly from the exponential series.
+An all-negative history remains on the straight part of the curve.
+Thus capture occurs exactly when the history contains a positive
+task. All flows used here exist globally: their trajectories remain
+in the common compact invariant interval and the vector fields are
+smooth.
+
+\subsection{Initial learnability and the exact distribution}
+From zero under either held task, both maps have loss
+$e^{-2u}/8$. For the positive task of $F_1$, this remains true
+after the prediction curve bends, by its exact residual identity.
+Hence both maps learn every initial task to every positive accuracy.
+At $\epsilon_*$ the first hit occurs at $\theta=\pm1/4$, before
+either trajectory reaches the bending region, and its time is
+$\log2$.
+
+An all-negative history of length $N\ge1$ gives
+$\theta_N=-a(1-e^{-4N})$. The negative query is already successful;
+the positive query first succeeds after
+\[
+\log\frac{a-\theta_N}{1/4}=\log(4-2e^{-4N})=b_N.
+\]
+Otherwise the history is captured, and the two query times are zero
+and infinity. The all-negative history has probability $2^{-N}$,
+independently of the two equiprobable query labels. This proves
+\eqref{eq:germ-exact-law}. Its finite mass is
+$1/2+2^{-N-1}$; therefore every fixed confidence greater than $1/2$
+eventually exceeds that mass. The atom at infinity already has mass
+$1/4$ when $N=1$. This proves the theorem.
+\hfill$\square$
+
+\paragraph{Scope.}
+The construction changes the prediction map outside the initially
+observed region. It establishes an information limitation in a
+general smooth class, rather than a typicality statement about a
+specified neural architecture. Agreement of the observed initial
+query paths is asserted at $\epsilon_*$; it does not assert agreement
+of all prediction paths at every finer accuracy. The example compares
+two gradient-flow models and does not separate gradient flow from
+gradient descent.
+
+\clearpage
+\section{Finite Certificates for Exact Learning-Time Reduction}
+\label{app:closure-certificate}
+
+The following result is a verification criterion for proposed
+observables. Its dynamical argument is the chain rule and uniqueness
+of solutions; finding useful observables remains a separate problem.
+
+\begin{theorem}[Polynomial observable closure]
+\label{thm:observable-closure}
+Let $F:\R^p\to\mathcal H$ be a Hilbert-valued polynomial prediction
+map. Choose an orthonormal basis of its finite coefficient span and
+write $F=\sum_{\alpha=1}^d f_\alpha e_\alpha$. Define
+\[
+h_0=\tfrac12\sum_{\alpha=1}^d f_\alpha^2,\qquad
+h_\alpha=f_\alpha,\qquad
+W_0=-\nabla h_0,\quad W_\alpha=\nabla h_\alpha.
+\]
+Suppose polynomial observables $s=(s_1,\ldots,s_m)$ and explicitly
+given polynomials $H_j,P_{ij}$ satisfy the global identities
+\begin{equation}\label{eq:observable-certificate}
+h_j=H_j\circ s,\qquad
+Ds_i\,W_j=P_{ij}\circ s,
+\quad 0\le j\le d,\quad1\le i\le m.
+\end{equation}
+Set $z_0=s(\theta_0)$. The reduced equations
+\begin{align}
+\dot z_i&=P_{i0}(z)+
+ \sum_{\alpha=1}^d\langle Y,e_\alpha\rangle P_{i\alpha}(z),
+\label{eq:observable-ode}\\
+\ell_Y(z)&=H_0(z)-
+ \sum_{\alpha=1}^d\langle Y,e_\alpha\rangle H_\alpha(z)
+ +\tfrac12\|Y\|_{\mathcal H}^2
+\label{eq:observable-loss}
+\end{align}
+preserve the original physical time. For every finite historical
+task sequence, every duration $t>0$, every held query, and every
+$\epsilon>0$, their first-hit time equals that of the original
+Euclidean parameter gradient flow, including infinite first hits.
+In particular, all the learning-time distributions and protection
+statistics in the setup agree.
+\end{theorem}
+
+\subsection{Proof of the certificate}
+A Hilbert-valued polynomial has finitely many coefficients, so the
+coefficient span is finite dimensional without truncating the input
+or task space. Task components perpendicular to this span are retained
+in the offset $\|Y\|^2/2$. Expanding the loss gives
+\[
+\mathcal L_Y=h_0-\sum_\alpha\langle Y,e_\alpha\rangle h_\alpha
+ +\tfrac12\|Y\|^2,\qquad
+-\nabla\mathcal L_Y=W_0+
+ \sum_\alpha\langle Y,e_\alpha\rangle W_\alpha.
+\]
+Each task flow is global. Indeed, nonnegativity and the energy
+identity imply
+$\|\theta(v)-\theta(u)\|\le
+\sqrt{(v-u)\mathcal L_Y(\theta(0))}$
+on a finite maximal interval. A finite endpoint limit would permit
+continuation by local existence, ruling out finite-time escape.
+
+The chain rule applied to $s(\theta(u))$ gives
+\eqref{eq:observable-ode}. Its polynomial vector field is locally
+Lipschitz, so the projected trajectory is the unique reduced solution
+from its initial value. It is global for initial values in
+$s(\R^p)$ because the parameter trajectory is global.
+Equation~\eqref{eq:observable-loss} reads the loss exactly. Applying
+these conclusions to each historical block and then to the held query
+gives equality of the entire query loss paths and hence of first-hit
+times.
+
+Only generators of the observable algebra need be checked. For any
+polynomial $R$,
+\[
+W_j(R(s))=\sum_i(\partial_iR)(s)P_{ij}(s)
+\in\R[s_1,\ldots,s_m].
+\]
+Thus the finite identities close all subsequent derivatives in this
+algebra. No injectivity or constant-rank condition on $s$ is needed.
+\hfill$\square$
+
+\subsection{Gradient inner products and a concrete reduction}
+A sufficient form of the certificate is
+\[
+f_\alpha=\widehat f_\alpha(s),\qquad
+\langle\nabla s_i,\nabla s_j\rangle=G_{ij}(s)
+\]
+with polynomial readouts. The exact projected dynamics are then
+$\dot z=-G(z)\nabla_z\ell_Y(z)$.
+
+For example, with one scalar input fixed at one, the width-$m$
+two-layer linear prediction $F(a,b)=a^\top b$ has $2m$ parameters.
+Set $z=a^\top b$ and $q=\|a\|^2+\|b\|^2$. The identities
+\[
+\|\nabla z\|^2=q,\qquad
+\langle\nabla z,\nabla q\rangle=4z,\qquad
+\|\nabla q\|^2=4q
+\]
+give the exact two-variable system
+\[
+\dot z=-q(z-y),\qquad \dot q=-4z(z-y),
+\qquad \mathcal L_y=\tfrac12(z-y)^2.
+\]
+The output alone is insufficient: its derivative also depends on
+$q$. Differentiating candidate observables reveals this additional
+quantity, after which the inner products close.
+
+\subsection{A structural source and the actual GD interface}
+Suppose a compact group $G\subseteq O(p)$ preserves a polynomial
+prediction: $F(g\theta)=F(\theta)$. Its polynomial invariant algebra
+is finitely generated. For completeness, let $I$ be the ideal
+generated by its positive-degree homogeneous invariants. The Hilbert
+basis theorem gives finitely many homogeneous invariants $s_i$
+generating this ideal. For a homogeneous invariant $h$ of positive
+degree, write $h=\sum_i b_i s_i$ with homogeneous $b_i$ of smaller
+degree. Averaging each coefficient over the group with normalized
+Haar measure preserves the equality. Induction on degree shows
+that all invariants belong to $\R[s]$.
+
+Orthogonality gives $\nabla s_i(g\theta)=g\nabla s_i(\theta)$.
+Hence $\langle\nabla s_i,\nabla s_j\rangle$ is itself an invariant
+polynomial and is a polynomial of $s$. The prediction coordinates
+are also polynomials of $s$, giving the preceding certificate.
+
+For actual GD, a differential closure certificate alone is not
+enough. One must verify the one-step identity
+\begin{equation}\label{eq:observable-gd}
+s(T_{\eta,Y}(\theta))=R_{\eta,Y}(s(\theta)),
+\qquad T_{\eta,Y}(\theta)=\theta-\eta\nabla\mathcal L_Y(\theta).
+\end{equation}
+In the compact orthogonal symmetry setting, $T_{\eta,Y}$ is
+equivariant, so each $s_i\circ T_{\eta,Y}$ is an invariant
+polynomial. Expanding in the finitely many task coordinates and
+$\eta$ gives polynomial invariant coefficients, proving
+\eqref{eq:observable-gd}. A historical block is exactly
+$R_{\eta,Y}^{\,k}$ with $t=k\eta$; a query uses successive actual
+iterations. If its loss is not monotone, success by a budget must
+be checked over all preceding iterates.
+
+\paragraph{Scope.}
+The theorem does not establish that a small set of observables exists,
+can be efficiently found, or has an explicitly solvable reduced
+equation. Taking $s(\theta)=\theta$ always gives an uncompressed
+certificate. Finite generation can require at least as many
+generators as original coordinates. Closure transfers a protection
+statement once proved in the reduced system; it does not by itself
+prove protection.
+
+\clearpage
+\section{Exact Learning-Time Statistics in a Protected Polynomial Family}
+\label{app:pp-learning-time}
+
+We now distinguish a uniform learnability certificate from exact
+computation of a finite-history statistic. We use the standard
+definition of $\mathrm{PP}$: a language has a polynomial-time
+probabilistic machine whose acceptance probability is strictly
+greater than $1/2$ exactly on its yes-instances. PP-completeness is
+under deterministic polynomial-time many-one reductions. No
+inverse-polynomial gap from $1/2$ is required.
+
+\begin{theorem}[PP-complete exact medians under a fixed two-task law]
+\label{thm:pp-protected-family}
+There is an explicit polynomial-time compilation of a 3-CNF formula
+$\Phi$ with $M$ explicitly listed variables and an integer
+$1\le n\le M-1$ into a rational sparse polynomial prediction
+\[
+\theta\in\R^{N_0+2}\longmapsto f_\theta(0)\in\R^3,
+\qquad N_0=2M+2.
+\]
+Use the single input $0$, initialization $\theta_0=0$, and the
+instance-independent task law
+\[
+\mathcal D=\tfrac12\delta_{(-1/2,\,1/2,\,0)}
+           +\tfrac12\delta_{(1/2,\,1/2,\,0)}.
+\]
+History and query are IID from this law. All parameters use Euclidean
+GD with $\eta=t=1$, one update per historical task. The prediction
+degree is at most $5M+13$, and its fully expanded sparse description
+has polynomial length, including rational coefficient bit lengths.
+The following hold:
+\begin{enumerate}
+\item For every actual historical length $m$, every history, and
+each held query, loss becomes exactly zero within $N_0+2$ additional
+updates. Thus every compiled instance has mean and all fixed-quantile
+plasticity protection on $\{0\}$ at every positive accuracy.
+\item At the specified history length $N_0$ and
+$\epsilon_*=1/16$, the actual first-hit time belongs to $\{1,2\}$.
+\item On template inputs $(\Phi,n)$, deciding
+\[
+\mathsf S_{1/2}\!\left(P_{N_0,\,1/16}^{1,1}(0)\right)\le1
+\]
+is PP-complete.
+\end{enumerate}
+\end{theorem}
+
+\subsection{A fixed-law majority event}
+Split $N_0$ independent fair historical bits into
+$x\in\{0,1\}^M$, $r=(r_0,\ldots,r_M)\in\{0,1\}^{M+1}$,
+and $b\in\{0,1\}$. Write $S_\Phi=\#\mathrm{SAT}(\Phi)$ and set
+\[
+B=2^{M+1}-2^n-1,\qquad
+\operatorname{val}(r)=\sum_{i=0}^M2^ir_i,
+\]
+\[
+E=\{b=0,\ \operatorname{val}(r)<B\}
+ \ \cup\ \{b=1,\ \Phi(x)=1\}.
+\]
+Direct counting yields
+\begin{equation}\label{eq:pp-count}
+p:=\Prob(E)=\frac{B+2S_\Phi}{2^{M+2}},
+\qquad
+p-\tfrac12=\frac{2S_\Phi-2^n-1}{2^{M+2}}.
+\end{equation}
+The last numerator is odd, so there is no probability tie, and
+$p\ge1/2$ if and only if $S_\Phi>2^{n-1}$.
+
+This comparison has a sparse polynomial representation. Let
+\[
+H(r)=\prod_{i=n+1}^M r_i,\quad
+J(r)=\prod_{i=0}^{n-1}r_i,\quad
+V(r)=H(r)r_n+H(r)J(r)-H(r)r_nJ(r).
+\]
+The binary representation of $B$ has all bits equal to one except
+bit $n$. On Boolean points, $V=1$ precisely when
+$\operatorname{val}(r)\ge B$: all higher bits must equal one, and
+either bit $n$ is one or all lower bits are one.
+Let $U_\Phi(x)$ be the polynomial counting unsatisfied clauses,
+obtained by summing the products of the false-literal indicators in
+each clause. Define
+\[
+R(x,r,b)=(1-b)V(r)+bU_\Phi(x).
+\]
+On Boolean points, $R$ is a nonnegative integer and $R=0$ exactly
+on $E$. If there are $J_\Phi$ clauses, its expanded sparsity is
+at most $8J_\Phi+6$ and its degree is at most $M+2$.
+
+\subsection{Preserving the predicate while removing memory gradients}
+For the full vector $u=(x,r,b)$, put
+\[
+\kappa(v)=v-3v^2+2v^3,\qquad
+P(u)=R(u)-\sum_{i=1}^{N_0}\kappa(u_i)\partial_iR(u).
+\]
+At $v=0,1$, $\kappa(v)=0$ and $\kappa'(v)=1$. Therefore, at every
+Boolean vector,
+\begin{equation}\label{eq:pp-flat}
+P=R,\qquad \nabla P=0,
+\end{equation}
+because
+\[
+\partial_jP=(1-\kappa'(u_j))\partial_jR
+ -\sum_i\kappa(u_i)\partial_{ji}R.
+\]
+This does not require $R$ to be multilinear. The degree of $P$ is
+at most $M+4$, and its sparsity is at most
+$(1+3N_0)(8J_\Phi+6)$. In particular, flatness has not introduced
+an exponential expansion.
+
+\subsection{Polynomial stage functions}
+Set $T=N_0+2$. On integer nodes $0,\ldots,T$, define the Lagrange
+and Hermite polynomials
+\[
+\ell_j(s)=\prod_{\substack{0\le l\le T\\l\ne j}}\frac{s-l}{j-l},
+\quad
+H_j(s)=[1-2\ell_j'(j)(s-j)]\ell_j(s)^2,\quad
+K_j(s)=(s-j)\ell_j(s)^2.
+\]
+At these nodes,
+\[
+H_j(l)=\boldsymbol1_{\{j=l\}},\quad H_j'(l)=0,\qquad
+K_j(l)=0,\quad K_j'(l)=\boldsymbol1_{\{j=l\}}.
+\]
+These identities follow directly from the double zeros of
+$\ell_j^2$ at other nodes and differentiation at $j$.
+Define
+\begin{align*}
+q_i(s)&=H_{i-1}(s),\quad 1\le i\le N_0,\\
+q_w(s)&=H_{N_0}(s)+H_{N_0+1}(s)+H_T(s),\\
+F(s)&=\tfrac34H_{N_0+1}(s)+\tfrac12H_T(s)
+       +2\sum_{j=0}^{N_0}K_j(s)-4K_{N_0+1}(s),\\
+G(s)&=H_{N_0+1}(s).
+\end{align*}
+Every $q_i'$, $q_w'$, and $G'$ vanishes at every node. The remaining
+values are
+\[
+\begin{array}{c|c|c|c|c}
+s&\text{selected coordinate}&F(s)&F'(s)&G(s)\\ \hline
+0,\ldots,N_0-1&z_{s+1}&0&2&0\\
+N_0&w&0&2&0\\
+N_0+1&w&3/4&-4&1\\
+T&w&1/2&0&0 .
+\end{array}
+\]
+
+\subsection{The full Euclidean GD trajectory}
+All trainable coordinates are $\theta=(z_1,\ldots,z_{N_0},w,s)$,
+initially zero. The coefficients of the specified parameterization
+are fixed. Set
+\[
+A(z,w,s)=\sum_{i=1}^{N_0}q_i(s)z_i+q_w(s)w-\tfrac12,\qquad
+f_\theta(0)=\bigl(A(z,w,s),F(s),\tfrac12G(s)P(z)\bigr).
+\]
+For $Y_\sigma=(\sigma/2,1/2,0)$, where $\sigma\in\{-1,1\}$,
+write $e=A-\sigma/2$. The actual loss and all its partial derivatives are
+\begin{align*}
+\mathcal L_\sigma
+ &=\tfrac12e^2+\tfrac12(F-\tfrac12)^2+\tfrac18G^2P^2,\\
+\partial_{z_i}\mathcal L_\sigma
+ &=e q_i+\tfrac14G^2P\,\partial_iP,\qquad
+\partial_w\mathcal L_\sigma=e q_w,\\
+\partial_s\mathcal L_\sigma
+ &=e\left(\sum_iq_i'z_i+q_w'w\right)
+   +(F-\tfrac12)F'+\tfrac14GG'P^2.
+\end{align*}
+No parameter is externally frozen or assigned a separate update.
+
+For any deterministic task sequence, let
+$\xi_j=(1+\sigma_j)/2$. Induction gives the exact states after $m$
+updates:
+\begin{equation}\label{eq:pp-states}
+\begin{aligned}
+s_m&=\min(m,T),\\
+z_i(m)&=\begin{cases}\xi_i,&m\ge i,\\0,&m<i,\end{cases}
+\quad 1\le i\le N_0,\\
+w_m&=\begin{cases}0,&m\le N_0,\\\xi_m,&m\ge N_0+1.\end{cases}
+\end{aligned}
+\end{equation}
+Indeed, at a Boolean memory state \eqref{eq:pp-flat} removes all
+predicate gradients. At an integer stage exactly one register $v$
+is selected; its gradient is $v-(1+\sigma)/2$, so a step of size
+one writes the current bit into it. All other registers have zero
+gradient. The stage gradient reduces to $(F-1/2)F'$, equal to $-1$
+at stages $0,\ldots,N_0+1$ and zero at $T$. This simultaneously
+preserves Boolean memory and advances the stage as claimed.
+
+After $N_0$ historical tasks, $s=N_0$, $w=0$, and $z$ contains
+the fair historical bits. The two possible query losses at time
+zero are $1/8$ and $5/8$, both above $1/16$. The first query update
+writes its own label into $w$ and advances to $N_0+1$, giving
+\[
+\mathcal L^{(1)}=\tfrac1{32}+\tfrac18P(z)^2.
+\]
+This is $1/32$ on $E$ and at least $5/32$ otherwise. The second
+query update reaches $T$, where $F=1/2$, $G=0$, and $w$ fits the
+query, so loss is zero. Thus
+\begin{equation}\label{eq:pp-first-hit}
+\tau_{N_0,1/16}^{1,1}(0)
+=\begin{cases}1,&E,\\2,&E^c.\end{cases}
+\end{equation}
+The independent query is genuinely fitted by its own gradient;
+conditional on the history, both labels happen to have the same
+first-hit time.
+
+For any actual historical length $m<T$, continuing a held query
+reaches exact zero loss in $T-m$ steps. Before reaching $T$, the
+second output is zero or $3/4$, so zero loss is impossible earlier.
+For $m\ge T$, the reachable prediction is $(w-1/2,1/2,0)$, and
+zero or one query update suffices. Hence every positive-accuracy
+query time is bounded by $T$, uniformly over all actual histories.
+This proves the protection assertion.
+
+\subsection{Finite encoding size}
+The denominator of $\ell_j$ is
+$(-1)^{T-j}j!(T-j)!$, which divides $T!$, and
+$\ell_j'(j)=\sum_{l\ne j}(j-l)^{-1}$ also has a denominator dividing
+$T!$. Thus the stage polynomials can use $4(T!)^3$ as a common
+denominator. The coefficient absolute sum of
+$\prod_{l\ne j}(s-l)$ is at most $(T+1)!$.
+Squaring, multiplying the additional linear factor, and adding
+$O(T)$ terms yield coefficient bit lengths $O(T\log T)$.
+
+Each stage polynomial has degree at most $2T+1=2N_0+5$ and
+$O(N_0)$ terms. The memory readout has $O(N_0^2)$ terms, and
+$G(s)P(z)$ has $O(N_0^2(J_\Phi+1))$ terms. Consequently
+\[
+\deg f\le2N_0+5+M+4=5M+13,
+\]
+and coefficient bit lengths are
+$O(N_0\log N_0+\log(J_\Phi+1))$. Ordinary rational polynomial
+operations compile the fully expanded sparse representation in
+polynomial bit time. No exponential expression is hidden in a
+succinct arithmetic-circuit description.
+
+\subsection{PP membership and hardness}
+Given the template $(\Phi,n)$, sample its $N_0$ fair history bits
+and evaluate $E$. This takes polynomial time and has acceptance
+probability \eqref{eq:pp-count}. Since it is never $1/2$,
+\[
+\mathsf S_{1/2}\!\left(P_{N_0,1/16}^{1,1}(0)\right)\le1
+\quad\Longleftrightarrow\quad \Prob(E)>1/2.
+\]
+This establishes PP membership for the stated template language.
+
+For hardness, start with a Boolean circuit $C$ on $n\ge1$ input
+bits, and ask whether its number $S_C$ of accepting inputs exceeds
+$2^{n-1}$. This is PP-complete directly from the definition:
+a polynomial-time probabilistic computation can be unrolled into a
+polynomial-size Boolean circuit with its random bits as inputs,
+and conversely a circuit is evaluated in polynomial time.
+
+Introduce one variable for each gate and enforce its exact Boolean
+value using clauses of length at most three. For example,
+$z=x\land y$ is enforced by
+$(\neg x\lor\neg y\lor z)\land(x\lor\neg z)\land(y\lor\neg z)$.
+OR and NOT gates have analogous bidirectional constraints. Require
+the output to be true. Every input assignment has a unique gate-value
+extension, so the resulting 3-CNF satisfies
+$\#\mathrm{SAT}(\Phi)=S_C$. Add one forced auxiliary variable if
+needed to ensure $M\ge n+1$, without changing this count.
+The compilation above then gives
+\[
+\mathsf S_{1/2}\!\left(P_{N_0,1/16}^{1,1}(0)\right)\le1
+\quad\Longleftrightarrow\quad
+2S_C-2^n-1>0
+\quad\Longleftrightarrow\quad S_C>2^{n-1}.
+\]
+All transformations have polynomial bit complexity. This proves
+PP-hardness and completes the theorem.
+\hfill$\square$
+
+\paragraph{Scope of the computational conclusion.}
+PP-completeness refers to template inputs $(\Phi,n)$.
+A larger class presented as arbitrary sparse polynomial predictions
+inherits PP-hardness, but its PP membership is not proved: exact
+rational iterates can have rapidly growing bit lengths.
+The constructed degree, parameter dimension, and specified history
+length grow with the instance. The result asserts neither a fixed
+standard neural architecture nor a small-step stability regime.
+
+The loss checks have a constant margin, whereas the CDF gap from
+$1/2$ in \eqref{eq:pp-count} can be exponentially small. The theorem
+therefore concerns exact median decisions, not constant-error CDF
+estimation. Under an inverse-polynomial probability-gap promise,
+the template's efficiently evaluable historical event permits a
+polynomial-sample randomized decision. All compiled instances have
+an explicit protection bound, so the theorem does not establish
+hardness or undecidability of protection itself.

@@ -1,0 +1,358 @@
+\section{Proof of Theorem~\ref{thm:convex-invariant}}
+\label{app:convex-invariant}
+
+All probabilities are conditional on the fixed initialization. We retain
+the original Euclidean updates, train each historical task for its full
+duration $t$, and hold the new task fixed until its first success.
+
+\subsection{A fixed-accuracy version of the mechanism}
+
+We first prove a form that applies to task losses directly. Let $V$,
+$v_-$, $v_0$, and $\Sigma$ satisfy the hypotheses of the theorem, and
+put $E=\{V>v_-\}$. Suppose the nonnegative losses are jointly
+measurable and, on a common full-measure set of tasks, are $C^2$ and
+satisfy
+\begin{equation}\label{eq:attenuation-core-invariant}
+\langle\nabla\mathcal L_y(x),\nabla V(x)\rangle=0\quad(x\in E),
+\qquad
+\sup_{y,w\in\Sigma}\|\nabla\mathcal L_y(w)\|\le G<\infty.
+\end{equation}
+Fix $\epsilon>0$. Assume pointwise almost-sure GF learnability to a
+loss strictly below $\epsilon$ from every $w\in\Sigma$, and assume
+that some $\rho>0$ and $b>0$ satisfy
+\begin{equation}\label{eq:attenuation-core-disagreement}
+\inf_{w\in\Sigma}\Prob_Y\{\mathcal L_Y(w)>\epsilon+\rho\}\ge b.
+\end{equation}
+We will show that GF protects every fixed quantile, uniformly over
+initializations in $\Sigma$, while every fixed $\eta=t/k>0$ obeys
+\eqref{eq:convex-gd} for each $\delta\in(0,b)$. We also prove
+\eqref{eq:convex-initial} for every $\delta\in(0,1)$. This version
+does not require learnability at every accuracy. After its proof, we
+derive its assumptions from those of the main theorem.
+
+\subsection{Normal-flow geometry and gradient transport}
+
+Let $\Psi_s$ be the auxiliary flow of $+\nabla V$. Bounded Hessian
+makes this vector field globally Lipschitz, so $\Psi_s$ exists for
+all real $s$ and is a $C^2$ diffeomorphism. For
+$\xi_s=D\Psi_s(w)\xi$,
+\[
+\frac{d}{ds}\|\xi_s\|^2
+=2\langle\xi_s,\nabla^2V(\Psi_s(w))\xi_s\rangle.
+\]
+Hence, for $s\ge0$,
+\begin{equation}\label{eq:attenuation-flow-distortion}
+e^{\alpha s}\|\xi\|\le\|D\Psi_s(w)\xi\|
+\le e^{\beta s}\|\xi\|.
+\end{equation}
+This uses no commutation of Hessians at different times. Strong
+convexity and the upper Hessian bound also imply
+\begin{equation}\label{eq:attenuation-V-gradient}
+2\alpha V(x)\le\|\nabla V(x)\|^2\le2\beta V(x).
+\end{equation}
+For the lower bound, minimize the strong-convexity quadratic lower
+estimate and use $\min V=0$. For the upper bound, apply the smoothness
+inequality at $x-\beta^{-1}\nabla V(x)$ and use $V\ge0$.
+Since $dV(\Psi_s(w))/ds=\|\nabla V(\Psi_s(w))\|^2$, it follows that
+\begin{equation}\label{eq:attenuation-V-flow}
+v_0e^{2\alpha s}\le V(\Psi_s(w))\le v_0e^{2\beta s}
+\qquad(w\in\Sigma,\ s\ge0).
+\end{equation}
+Every noncentral orbit meets $\Sigma$ exactly once. Thus each
+$x$ with $V(x)\ge v_0$ has a unique representation
+$x=\Psi_s(w)$ with $s\ge0$ and $w=\pi(x)\in\Sigma$.
+The implicit function theorem gives smoothness of these coordinates:
+the derivative of $V(\Psi_{-s}(x))$ with respect to $s$ at the
+intersection is $-\|\nabla V(w)\|^2<0$.
+
+The flow maps $E$ into itself for $s\ge0$. Equation
+\eqref{eq:attenuation-core-invariant} gives
+$\mathcal L_y\circ\Psi_s=\mathcal L_y$ on this open set.
+Differentiating the ambient identity yields
+\begin{equation}\label{eq:attenuation-transport}
+\nabla\mathcal L_y(\Psi_s(w))
+=D\Psi_s(w)^{-\top}\nabla\mathcal L_y(w).
+\end{equation}
+Put $W(x)=V(x)/v_0$, $a=\alpha/\beta$, and $b_0=\beta/\alpha$.
+Combining \eqref{eq:attenuation-flow-distortion}--\eqref{eq:attenuation-transport}
+gives, for $V(x)\ge v_0$,
+\begin{equation}\label{eq:attenuation-gradient-bounds}
+W(x)^{-b_0/2}\|\nabla\mathcal L_y(\pi(x))\|
+\le\|\nabla\mathcal L_y(x)\|
+\le G W(x)^{-a/2},
+\qquad \mathcal L_y(x)=\mathcal L_y(\pi(x)).
+\end{equation}
+The map $\pi$ is only a proof device; the optimizer is never replaced
+by a projected or reparameterized update.
+
+\subsection{Fresh tasks provide a positive historical drift}
+
+Define $H(w)=\E_Y\|\nabla\mathcal L_Y(w)\|^2$ on $\Sigma$.
+For each fixed $w$, a task with loss above $\epsilon+\rho$ and
+zero gradient would remain stationary and violate strict learnability.
+Thus \eqref{eq:attenuation-core-disagreement} gives $H(w)>0$.
+The bound $G$ and dominated convergence make $H$ continuous. The
+level $\Sigma$ is compact, so
+\begin{equation}\label{eq:attenuation-excitation}
+m:=\min_{w\in\Sigma}H(w)>0,
+\qquad
+\E_Y\|\nabla\mathcal L_Y(x)\|^2\ge mW(x)^{-b_0}.
+\end{equation}
+This argument uses the same task law for history and query. It uses
+learnability separately at each fixed state, without intersecting
+uncountably many task-full-measure sets.
+
+For $g=\nabla\mathcal L_y(x)$, Taylor's formula for $V$ gives
+\begin{equation}\label{eq:attenuation-whole-chord}
+\frac{\alpha u^2\eta^2}{2}\|g\|^2
+\le V(x-u\eta g)-V(x)
+\le\frac{\beta u^2\eta^2}{2}\|g\|^2,
+\qquad 0\le u\le1.
+\end{equation}
+Every entire GD update segment stays at or above its starting $V$
+level. All history and query iterates therefore stay in $V\ge v_0$,
+where their gradients are bounded by $G$. Every finite iteration is
+well defined at every positive step size.
+
+Write $W_N=W(\theta_N)$ for the value after $N$ complete historical
+blocks, and let $\mathcal F_N$ contain their task draws. Only the first
+update of block $N+1$ uses a fresh independent task. Its contribution,
+together with nonnegative later contributions, gives
+\begin{equation}\label{eq:attenuation-block-drift}
+\E[W_{N+1}-W_N\mid\mathcal F_N]
+\ge A_\eta W_N^{-b_0},
+\qquad A_\eta=\frac{\alpha\eta^2m}{2v_0}>0.
+\end{equation}
+For the whole block of $k$ updates, \eqref{eq:attenuation-gradient-bounds}
+and \eqref{eq:attenuation-whole-chord} give
+\begin{equation}\label{eq:attenuation-block-upper}
+0\le W_{N+1}-W_N\le D_\eta W_N^{-a}\le D_\eta,
+\qquad D_\eta=\frac{k\beta\eta^2G^2}{2v_0}.
+\end{equation}
+For $R>1$ let $T_R=\inf\{N:W_N\ge R\}$. Since $W_0=1$,
+the stopped value is at most $R+D_\eta$. Summing
+\eqref{eq:attenuation-block-drift} before $T_R$ yields
+\[
+R+D_\eta\ge\E W_{n\wedge T_R}
+\ge1+A_\eta R^{-b_0}\E(n\wedge T_R).
+\]
+Monotone convergence therefore gives
+\begin{equation}\label{eq:attenuation-level-time}
+\E T_R\le\frac{(R+D_\eta-1)R^{b_0}}{A_\eta}<\infty.
+\end{equation}
+Every integer level is reached almost surely. Monotonicity of $W_N$
+implies $W_N\to\infty$ almost surely. No stationary law for the
+remaining coordinates is assumed.
+
+\subsection{A lower bound for the actual held-query time}
+
+Integrating the loss gradient along the entire update segment and
+using \eqref{eq:attenuation-whole-chord} gives
+\begin{equation}\label{eq:attenuation-one-step-loss}
+|\mathcal L_y(x-\eta\nabla\mathcal L_y(x))-\mathcal L_y(x)|
+\le\eta G^2W(x)^{-a}.
+\end{equation}
+During the query $W$ is nondecreasing. If the initial query loss is
+above $\epsilon+\rho$, success requires a loss reduction greater
+than $\rho$. Summing absolute loss changes, including the last
+complete update, shows that its physical first-hit time obeys
+\begin{equation}\label{eq:attenuation-query-lower}
+\tau_\epsilon^\eta(x,y)>\frac{\rho}{G^2}W(x)^a.
+\end{equation}
+This also holds for an unsuccessful query with infinite hitting time;
+loss monotonicity under GD is not needed.
+
+Because $\pi$ preserves the loss, disagreement holds at all exterior
+states. The independent query consequently satisfies, for every
+finite budget $B$,
+\begin{equation}\label{eq:attenuation-query-tail}
+\Prob\{\tau_{N,\epsilon}^{\eta,t}>B\}
+\ge b\Prob\{W_N\ge(BG^2/\rho)^{1/a}\}.
+\end{equation}
+In particular the lower limit of this tail probability is at least
+$b$. For a quantitative bound put $K_\eta=(1+D_\eta)/A_\eta$.
+Markov's inequality applied to \eqref{eq:attenuation-level-time} gives
+\[
+\Prob(W_N<R)=\Prob(T_R>N)
+\le K_\eta R^{b_0+1}/N.
+\]
+Fix $\delta<b$ and choose $\zeta\in(0,1)$ so that
+$b(1-\zeta)>\delta$. For sufficiently large $N$, set
+\[
+R_N=(\zeta N/K_\eta)^{1/(b_0+1)}>1,
+\qquad B_N=(\rho/G^2)R_N^a.
+\]
+Equation \eqref{eq:attenuation-query-tail} gives
+$\Prob(\tau_{N,\epsilon}^{\eta,t}>B_N)>\delta$. Hence the
+$(1-\delta)$-quantile is at least $B_N$, proving the claimed exponent
+\[
+\frac{a}{b_0+1}=\frac{\alpha^2}{\beta(\alpha+\beta)}.
+\]
+The constants may depend on the fixed positive step size. We have
+not interchanged the limits of history length and step size.
+
+\subsection{GF protection and initial GD learnability}
+
+Along GF, $dV/ds=0$ while the trajectory is in $E$. A first exit
+would contradict $V=v_0>v_-$. Each held-task trajectory thus stays
+on compact $\Sigma$ and exists globally, as does every finite
+historical concatenation.
+
+Let $\Phi_y^s(w)$ denote this GF trajectory. For integers $n\ge1$,
+define
+\[
+h_n(w)=\Prob_Y\{\mathcal L_Y(\Phi_Y^{nt}(w))\ge\epsilon\}.
+\]
+Finite-time continuous dependence and bounded reverse Fatou imply
+that $h_n$ is upper semicontinuous. The losses decrease along GF,
+and strict pointwise learnability gives $h_n(w)\downarrow0$.
+For each $\delta>0$ the increasing open sets $\{h_n<\delta\}$
+cover $\Sigma$. Compactness gives a common finite $n$ and hence a
+common query budget. Conditioning on any historical endpoint and
+using query independence proves protection uniformly over history
+length and over initializations in $\Sigma$.
+
+To prove initial GD learnability, fix $\epsilon,\delta$ and choose
+$S=nt$ such that
+\[
+p_*:=\Prob_Y\{\mathcal L_Y(\Phi_Y^S(\theta_0))<\epsilon\}
+>1-\delta.
+\]
+For every fixed task, both the GF path and the Euler iterates up to
+time $S$ lie in the ball of radius $SG$ about $\theta_0$, because
+they remain exterior with gradient norm at most $G$. A slightly
+larger ball has a finite task-dependent Hessian bound $H_y$.
+The standard Euler estimate on the grid $\eta=t/k$ gives
+\[
+e_{j+1}\le(1+\eta H_y)e_j+\tfrac12H_yG\eta^2,
+\qquad
+\max_{j\eta\le S}e_j
+\le\tfrac12G\eta(e^{H_yS}-1).
+\]
+The zero-Hessian case follows directly. The endpoint $S=nt$ is an
+actual grid time for every $k$. Every strictly successful GF task
+therefore has a successful Euler endpoint for all sufficiently large
+$k$, with the threshold allowed to depend on the task. Fatou gives
+\[
+\liminf_{k\to\infty}
+\Prob\{\tau_{0,\epsilon}^{t/k,t}\le S\}\ge p_*>1-\delta.
+\]
+One deterministic $k_0$ consequently suffices for all $k\ge k_0$,
+proving \eqref{eq:convex-initial} and completing the fixed-accuracy
+version. This argument makes no claim of almost-sure GD success after
+every finite history.
+
+\subsection{From the main assumptions to every fixed quantile}
+
+We now derive the fixed-accuracy assumptions for the prediction map in
+Theorem~\ref{thm:convex-invariant}. Compactness of $\Sigma$ gives
+finite constants $M_0=\sup_\Sigma\|F\|$ and
+$M_1=\sup_\Sigma\|DF\|_{\mathrm{op}}$. Normalization of targets
+then yields
+\[
+\nabla\mathcal L_y(w)=DF(w)^*(F(w)-y),\qquad
+\sup_{y,w\in\Sigma}\|\nabla\mathcal L_y(w)\|
+\le M_1(M_0+1).
+\]
+The second derivatives are likewise uniformly bounded on $\Sigma$.
+The identity $DF\nabla V=0$ implies the common loss invariance
+\eqref{eq:attenuation-core-invariant}. Learnability at accuracy
+$\epsilon/2$ gives strict learnability at accuracy $\epsilon$.
+
+We next show that the non-point-mass task law is atomless. Suppose
+$\mathcal D(\{y_0\})>0$, and maximize $\mathcal L_{y_0}$ on
+$\Sigma$ at $w$. The constrained critical-point condition gives
+$\nabla\mathcal L_{y_0}(w)=\lambda\nabla V(w)$. Orthogonality to
+$\nabla V(w)\ne0$ forces $\lambda=0$. This task remains stationary
+from $w$. Since it has positive probability, all-accuracy learnability
+forces its maximum loss on $\Sigma$ to be zero. Thus $F=y_0$ on
+$\Sigma$. All GF predictions from that level are then constant.
+Applying learnability at the countable accuracies $1/n$ forces
+$Y=y_0$ almost surely, contradicting the non-point-mass assumption.
+
+For a Borel probability measure on the separable Hilbert space
+$\mathcal H$, define
+\[
+\omega(r)=\sup_{f\in\mathcal H}
+\mathcal D(\overline B(f,r)),\qquad
+a_* =\sup_{y\in\mathcal H}\mathcal D(\{y\}).
+\]
+Then $\omega(r)\downarrow a_*$ as $r\downarrow0$. Here is a proof
+that also applies in infinite dimension. Let the limit be $\ell>0$
+and choose $r_j\downarrow0$ and near-maximizing centers $f_j$ with
+ball mass at least $\ell-1/j$. Tightness provides a compact $K$ with
+$\mathcal D(K^c)<\ell/2$. For large $j$ these balls meet $K$;
+choose $z_j\in K\cap\overline B(f_j,r_j)$. Along a subsequence
+$z_j\to z$ and hence $f_j\to z$. For every $h>0$, eventually
+$\overline B(f_j,r_j)\subseteq\overline B(z,h)$, so the latter
+has mass at least $\ell$. Continuity from above gives
+$\mathcal D(\{z\})\ge\ell$. The reverse inequality is immediate.
+If $\ell=0$, the conclusion is immediate as well.
+
+In our atomless case $\omega(r)\to0$. Fix $\delta\in(0,1)$ and
+choose $r_\delta>0$ with $\omega(r_\delta)<1-\delta$; set
+$\epsilon_\delta=r_\delta^2/4$. For $0<\epsilon<\epsilon_\delta$,
+take $\rho=\epsilon$ and
+$b=1-\omega(2\sqrt\epsilon)>\delta$. At every parameter state,
+\[
+\Prob_Y\{\mathcal L_Y(\theta)>2\epsilon\}
+=1-\mathcal D\bigl(\overline B(F(\theta),2\sqrt\epsilon)\bigr)
+\ge b.
+\]
+Thus \eqref{eq:attenuation-core-disagreement} holds and the
+fixed-accuracy version applies. GF protection follows at every
+positive accuracy; the GD lower bound holds at the stated sufficiently
+fine accuracies for every fixed quantile. The choice of
+$\epsilon_\delta$ depends only on the task law and $\delta$.
+This proves Theorem~\ref{thm:convex-invariant}.\hfill$\square$
+
+\subsection{A smooth nonradial family and the scope of the mechanism}
+
+The hypotheses admit nonradial examples. Take $p\ge2$ and a positive
+definite nonscalar matrix $A$. Set $V(x)=x^\top Ax/2$ and
+$R=\sqrt{2v_0}$. For $x\ne0$, let $s(x)$ be the unique number for
+which $\pi(x)=e^{-s(x)A}x$ satisfies $\pi(x)^\top A\pi(x)=R^2$.
+The implicit function theorem gives smoothness on the punctured
+space, and
+\[
+\overline F(x)=A^{1/2}\pi(x)/R\in S^{p-1},\qquad
+\overline F(e^{uA}x)=\overline F(x).
+\]
+Choose $0<v_c<v_-$ and a smooth function $\chi$ equal to zero for
+$v\le v_c$ and one for $v\ge v_-$. Define
+$F(x)=\chi(V(x))\overline F(x)$ for $x\ne0$ and $F(0)=0$.
+This is globally smooth, bounded by one, and satisfies
+$DF\nabla V=0$ on $E$. Take a fixed normalized input and targets
+uniform on $S^{p-1}$ with squared loss.
+
+On $\Sigma$, $F$ is a diffeomorphism onto the unit sphere. Each
+task loss has exactly two constrained critical points, with values
+zero and two. Its Euclidean gradient is tangent to $\Sigma$.
+For a fixed start, the task for which that start is the maximum is
+a single antipodal target and has probability zero. For every other
+task, each compact positive-loss band below the initial loss has
+gradient norm bounded away from zero. The energy identity then gives
+finite-time success at every positive accuracy. All actual history
+and query trajectories stay in $V\ge v_0$, so the interior cutoff
+does not change them. The optimization metric is always Euclidean
+in the original coordinates.
+
+The assumptions impose genuine restrictions. All-accuracy learnability
+on compact $\Sigma$ implies $\mathcal D(F(\Sigma))=1$: apply
+learnability at $1/n$ from one fixed start, then use closedness of
+the compact image. As shown above, the nontrivial task law must also
+be atomless. Exterior invariance makes each fixed-task loss globally
+bounded, since exterior values are transported from $\Sigma$ and
+the remaining sublevel is compact. Nonconstant whole-space polynomial
+losses are consequently excluded. If both $V$ and a task loss are
+globally real analytic, their gradient inner product vanishes
+everywhere by analytic continuation from $E$. Along $-\nabla V$,
+the loss is then constant while the state approaches the unique
+minimizer of $V$, forcing that loss to be constant on the whole space.
+The smooth cutoff in the example permits nontrivial exterior
+invariance without this obstruction.
+
+The theorem isolates gradient attenuation produced by this exact
+structure. It does not infer such a structure from the mere existence
+of an arbitrary network conservation law. Its GD estimate is a lower
+bound, and GF quantile protection does not assert mean protection.

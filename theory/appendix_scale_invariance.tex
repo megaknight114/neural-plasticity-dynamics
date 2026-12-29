@@ -1,0 +1,398 @@
+\section{Proof of Corollary~\ref{thm:scale-invariance}}
+\label{app:scale-invariance}
+
+Fix $\epsilon$, $\theta_0\ne0$, and $t$ as in the corollary.
+The fixed-accuracy result in Appendix~\ref{app:convex-invariant},
+with $V(\theta)=\|\theta\|^2/2$ and $\alpha=\beta=1$, gives
+GF protection and the $\sqrt N$ GD lower bound. To apply its
+whole-space formulation, extend each scale-invariant loss smoothly
+inside a sphere of radius smaller than $\|\theta_0\|$, using a
+common radial cutoff that is zero near the origin. The extension
+is nonnegative and leaves every actual GF trajectory and GD update
+segment unchanged, by the radial identity below. The pointwise
+learnability and disagreement assumptions are exactly those of
+the fixed-accuracy version. We retain the direct radial estimates
+to establish the matching upper bound and the finite-history claim.
+All task probabilities below use the same law $\mathcal D$ as the
+historical process. Work on the common full-measure set of tasks
+where the stated uniform smoothness bounds hold. Let
+\[
+G_Y(w)=\operatorname{grad}_{S^{p-1}}\ell_Y(w).
+\]
+Choose finite constants $M,L\ge1$ such that, uniformly in these tasks,
+\[
+\|G_Y(w)\|\le M,\qquad
+\|G_Y(w)-G_Y(v)\|\le L\|w-v\|,
+\qquad w,v\in S^{p-1}.
+\]
+Such constants follow from the uniform spherical $C^2$ bound and
+compactness of the sphere. Let $\Phi_Y^s$ denote the spherical
+gradient flow $\dot w=-G_Y(w)$.
+
+\subsection{Exact dynamics and existence}
+
+Write $\theta=rw$, where $r>0$, and set $R=r^2$. Scale invariance gives
+\[
+\nabla\mathcal L_Y(\theta)=\frac1{\sqrt R}G_Y(w),
+\qquad G_Y(w)^\top w=0.
+\]
+The original Euclidean gradient flow therefore satisfies
+\begin{equation}\label{eq:scale-flow}
+\dot R=0,\qquad \dot w=-\frac1R G_Y(w).
+\end{equation}
+Its solution exists for all positive times because the spherical
+vector field is smooth on a compact domain and $R$ is a positive
+constant. Any finite sequence of task switches preserves this property.
+
+One actual GD update has the exact form
+\begin{equation}\label{eq:scale-update}
+R^+=R+\frac{\eta^2}{R}\|G_Y(w)\|^2,\qquad
+w^+=\frac{w-(\eta/R)G_Y(w)}
+{\sqrt{1+(\eta/R)^2\|G_Y(w)\|^2}}.
+\end{equation}
+Consequently $R^+\ge R>0$, so all finite GD histories and query
+updates are well defined for every fixed $\eta>0$. In particular,
+no update reaches the excluded origin. The spherical geodesic
+distance obeys
+\begin{equation}\label{eq:scale-angular-step}
+d_S(w,w^+)
+=\arctan\!\left(\frac{\eta\|G_Y(w)\|}{R}\right)
+\le\frac{\eta M}{R}.
+\end{equation}
+These identities require no descent or small-step assumption.
+
+\subsection{A uniform spherical query budget}
+
+We first show that for each $\gamma\in(0,1)$ there are
+$B_\gamma<\infty$ and $m_\gamma>0$ such that
+\begin{equation}\label{eq:scale-uniform-success}
+\inf_{w\in S^{p-1}}
+\Prob_Y\{\ell_Y(\Phi_Y^{B_\gamma}(w))
+<\epsilon-m_\gamma\}>\gamma.
+\end{equation}
+Define
+\[
+f_n(w)=\Prob_Y\{\ell_Y(\Phi_Y^n(w))<\epsilon-1/n\},
+\qquad n\ge1.
+\]
+The events increase with $n$ because the held-task GF loss is
+nonincreasing and $\epsilon-1/n$ increases. Pointwise strict
+learnability implies $f_n(w)\uparrow1$ for every fixed $w$.
+
+For fixed $Y,n$, the function
+$w\mapsto\ell_Y(\Phi_Y^n(w))$ is continuous. Its strict success set
+is open, and Fatou's lemma shows that $f_n$ is lower semicontinuous.
+Choose $\gamma<\gamma'<1$. The increasing open sets
+$\{w:f_n(w)>\gamma'\}$ cover the compact sphere. A finite subcover,
+together with their monotonicity, yields one $n_0$ for which
+$f_{n_0}(w)>\gamma'$ at every $w$.
+Taking $B_\gamma=n_0$ and $m_\gamma=1/n_0$ proves
+\eqref{eq:scale-uniform-success}. This argument does not intersect
+uncountably many task-full-measure sets.
+
+Under GF, every historical endpoint has $R=R_0=\|\theta_0\|^2$.
+Condition on any historical endpoint and use the independence of
+the query. By \eqref{eq:scale-flow} and
+\eqref{eq:scale-uniform-success},
+\[
+\Prob\{\tau_{N,\epsilon}^{0,t}\le R_0B_\gamma\mid\theta_N\}
+>\gamma
+\quad\text{for every }N.
+\]
+Choosing $\gamma>1-\delta$ proves \eqref{eq:scale-gf}. This is the
+compactness argument underlying Theorem~\ref{thm:pointwise}, applied
+directly on the invariant sphere; smoothness at the origin is not used.
+
+\subsection{Uniform positive fresh-task gradient energy}
+
+Set
+\[
+a(w)=\E_Y\|G_Y(w)\|^2.
+\]
+The uniform derivative bound makes $a$ continuous. We claim that
+\begin{equation}\label{eq:scale-positive-energy}
+0<a_*:=\min_{w\in S^{p-1}}a(w)
+\le a^*:=\max_{w\in S^{p-1}}a(w)\le M^2.
+\end{equation}
+If $a(w_0)=0$ at a fixed $w_0$, then $G_Y(w_0)=0$ for almost
+every task. Uniqueness of the spherical flow makes its trajectory
+constant for those tasks. Pointwise strict learnability at this
+same fixed $w_0$ then implies $\ell_Y(w_0)<\epsilon$ almost surely,
+contradicting \eqref{eq:scale-disagreement}.
+Thus $a$ is everywhere positive; compactness gives
+\eqref{eq:scale-positive-energy}.
+
+\subsection{Growth under complete historical GD blocks}
+
+Fix $\eta=t/k>0$. In this subsection $\theta_j$ is the endpoint
+after $j$ historical GD blocks, and
+\[
+R_j=\|\theta_j\|^2,\qquad
+w_j=\theta_j/\|\theta_j\|,\qquad
+\mathcal F_j=\sigma(Y_1,\ldots,Y_j).
+\]
+Let $X_j=\|G_{Y_{j+1}}(w_j)\|^2$. IID task sampling gives
+\[
+\E[X_j\mid\mathcal F_j]=a(w_j),\qquad 0\le X_j\le M^2.
+\]
+The bounded martingale-difference strong law therefore yields
+\begin{equation}\label{eq:scale-martingale}
+\frac1N\sum_{j=0}^{N-1}\bigl(X_j-a(w_j)\bigr)\longrightarrow0
+\quad\text{almost surely}.
+\end{equation}
+For completeness, the martingale series with increments
+$(X_j-a(w_j))/(j+1)$ has summable second moments, hence converges
+almost surely; Kronecker's lemma gives \eqref{eq:scale-martingale}.
+
+Squaring the radial update in \eqref{eq:scale-update} gives
+\begin{equation}\label{eq:scale-fourth-step}
+(R^+)^2-R^2
+=2\eta^2\|G_Y(w)\|^2
++\frac{\eta^4}{R^2}\|G_Y(w)\|^4.
+\end{equation}
+All radial increments are nonnegative. Keeping only the first
+update of each complete historical block shows
+\[
+R_N^2\ge R_0^2+2\eta^2\sum_{j=0}^{N-1}X_j.
+\]
+Equations \eqref{eq:scale-positive-energy} and
+\eqref{eq:scale-martingale} imply
+\[
+\liminf_{N\to\infty}\frac{R_N^2}{N}\ge2\eta^2a_*>0
+\quad\text{almost surely}.
+\]
+In particular $R_j\to\infty$ almost surely. This preliminary step
+justifies the complete-block asymptotic estimate that follows.
+
+Let $(R_{j,i},w_{j,i})$, $0\le i\le k$, be the states within
+block $j+1$. All $k$ updates use the single label $Y_{j+1}$.
+By \eqref{eq:scale-angular-step} and radial monotonicity,
+\[
+d_S(w_{j,i},w_j)\le\frac{i\eta M}{R_j}
+\le\frac{tM}{R_j}.
+\]
+The spherical gradient bounds imply
+\[
+\bigl|\|G_Y(u)\|^2-\|G_Y(v)\|^2\bigr|
+\le2ML\,d_S(u,v).
+\]
+Summing \eqref{eq:scale-fourth-step} over the actual $k$ updates
+therefore gives
+\begin{equation}\label{eq:scale-block-error}
+\begin{split}
+R_{j+1}^2-R_j^2&=2\eta t X_j+E_j,\\
+|E_j|&\le
+\frac{4\eta t^2LM^2}{R_j}
++\frac{\eta^3tM^4}{R_j^2}.
+\end{split}
+\end{equation}
+Since $R_j\to\infty$, the error $E_j\to0$ almost surely. Summing
+\eqref{eq:scale-block-error}, dividing by $N$, and applying
+\eqref{eq:scale-martingale} and Cesaro convergence yields
+\begin{equation}\label{eq:scale-history-law}
+\frac{R_N^2}{N}
+-\frac{2\eta t}{N}\sum_{j=0}^{N-1}a(w_j)
+\longrightarrow0
+\quad\text{almost surely}.
+\end{equation}
+Define
+\[
+c_*=\sqrt{2\eta t a_*},\qquad c^*=\sqrt{2\eta t a^*}.
+\]
+It follows that
+\begin{equation}\label{eq:scale-radius-bounds}
+0<c_*\le
+\liminf_{N\to\infty}\frac{R_N}{\sqrt N}
+\le
+\limsup_{N\to\infty}\frac{R_N}{\sqrt N}
+\le c^*<\infty
+\quad\text{almost surely}.
+\end{equation}
+No convergence of the empirical average of $a(w_j)$ is asserted
+or needed. The updates within a block were not treated as
+independent task draws.
+
+\subsection{A lower bound for the actual new-task clock}
+
+Condition on a historical endpoint with squared radius $R_N$.
+During all subsequent updates on the held query, the squared
+radius remains at least $R_N$. Thus every direction update has
+geodesic length at most $\eta M/R_N$, and
+\[
+|\ell_Y(w_{i+1})-\ell_Y(w_i)|
+\le\frac{\eta M^2}{R_N}.
+\]
+If $\ell_Y(w_0)>\epsilon+\rho$ and the first successful query
+update is $J$, then
+\[
+\rho
+<\ell_Y(w_0)-\ell_Y(w_J)
+\le\sum_{i=0}^{J-1}|\ell_Y(w_{i+1})-\ell_Y(w_i)|
+\le\frac{J\eta M^2}{R_N}.
+\]
+Hence the true physical first-hit time satisfies
+\begin{equation}\label{eq:scale-query-lower}
+\tau_{N,\epsilon}^{\eta,t}>\frac{\rho R_N}{M^2}.
+\end{equation}
+The inequality also holds if the first-hit time is infinite.
+It counts the final successful full update and does not assume
+that the query loss decreases at every preceding step.
+
+By independent query sampling and \eqref{eq:scale-disagreement},
+for every $u\ge0$,
+\begin{equation}\label{eq:scale-tail-lower}
+\Prob\{\tau_{N,\epsilon}^{\eta,t}>u\}
+\ge b\,\Prob\{R_N\ge uM^2/\rho\}.
+\end{equation}
+Write
+\[
+Q_\delta(N)=
+\mathsf S_\delta\!\left(P_{N,\epsilon}^{\eta,t}(\theta_0)\right).
+\]
+For $z<\rho c_*/M^2$, \eqref{eq:scale-radius-bounds} makes the
+radial probability in \eqref{eq:scale-tail-lower}, with
+$u=z\sqrt N$, tend to one. If $\delta<b$, the query tail at this
+budget is eventually strictly larger than $\delta$.
+The definition of the quantile therefore implies
+\begin{equation}\label{eq:scale-quantile-lower}
+\liminf_{N\to\infty}\frac{Q_\delta(N)}{\sqrt N}
+\ge\frac{\rho c_*}{M^2}>0.
+\end{equation}
+The strict requirement $\delta<b$ is used here.
+
+\subsection{An upper bound with the query radius allowed to change}
+
+Fix a success probability $\gamma\in(0,1)$, and let $B=B_\gamma$
+and $m=m_\gamma$ be from \eqref{eq:scale-uniform-success}.
+Start a held query at any direction $w$ and squared radius $R$.
+Set
+\[
+h=\frac{\eta}{R}\le1,\qquad
+J=\left\lceil\frac Bh\right\rceil,\qquad
+h_i=\frac{\eta}{R_i},
+\]
+where $R_i$ is the actual squared radius during this query.
+By \eqref{eq:scale-update}, for $0\le i\le J$,
+\[
+0\le R_i-R
+\le J\frac{\eta^2M^2}{R}
+\le\eta M^2(B+h).
+\]
+Consequently
+\begin{equation}\label{eq:scale-query-step-error}
+|h_i-h|\le h^2M^2(B+1).
+\end{equation}
+Write the true direction update as
+\[
+w_{i+1}=w_i-hG_Y(w_i)+\xi_i.
+\]
+The difference between $w_i-h_iG_Y(w_i)$ and its normalized
+version has norm
+$\sqrt{1+h_i^2\|G_Y(w_i)\|^2}-1\le h^2M^2/2$.
+Together with \eqref{eq:scale-query-step-error}, this gives
+\[
+\|\xi_i\|
+\le h^2\bigl(M^3(B+1)+M^2/2\bigr).
+\]
+The exact spherical flow has local truncation error
+\[
+\|\Phi_Y^h(v)-v+hG_Y(v)\|\le LMh^2/2.
+\]
+Using the Lipschitz bound on $G_Y$, the errors
+$e_i=\|w_i-\Phi_Y^{ih}(w)\|$ obey
+\[
+e_{i+1}\le(1+hL)e_i+A_Bh^2,\qquad
+A_B=M^3(B+1)+M^2/2+LM/2.
+\]
+Since $e_0=0$ and $Jh\le B+1$,
+\begin{equation}\label{eq:scale-query-euler}
+\max_{i\le J}e_i
+\le A_B(B+1)e^{L(B+1)}h.
+\end{equation}
+This estimate is uniform over tasks and starting directions.
+
+On the unit sphere, geodesic distance is at most $\pi/2$ times
+Euclidean chord distance, so the loss discrepancy at update $J$
+is at most $(\pi M/2)e_J$. Choose $h_\gamma>0$, with
+$h_\gamma\le1$, so that this discrepancy is less than $m/2$
+whenever $h\le h_\gamma$.
+On the event
+$\ell_Y(\Phi_Y^B(w))<\epsilon-m$,
+monotonicity of the spherical GF loss and $Jh\ge B$ imply
+$\ell_Y(w_J)<\epsilon$. Therefore
+\begin{equation}\label{eq:scale-query-upper}
+\inf_{\substack{w\in S^{p-1}\\ R\ge\eta/h_\gamma}}
+\Prob_Y\{\tau_\epsilon^\eta(R,w,Y)\le RB+\eta\}>\gamma,
+\end{equation}
+where $\tau_\epsilon^\eta(R,w,Y)$ denotes the actual GD query
+first-hit time from $\sqrt R\,w$.
+Indeed, its successful update satisfies $\eta J\le RB+\eta$.
+The estimate accounts for the full change in $R_i$ during the
+query; it does not freeze the radius.
+
+For an arbitrary $\delta\in(0,1)$ choose $\gamma>1-\delta$.
+For every $\zeta>0$, \eqref{eq:scale-radius-bounds} gives
+\[
+\Prob\{\eta/h_\gamma\le R_N\le(c^*+\zeta)\sqrt N\}
+\longrightarrow1.
+\]
+Conditional use of \eqref{eq:scale-query-upper} then shows that,
+for all sufficiently large $N$,
+\[
+\Prob\{\tau_{N,\epsilon}^{\eta,t}
+\le B(c^*+\zeta)\sqrt N+\eta\}>1-\delta.
+\]
+It follows that
+\begin{equation}\label{eq:scale-quantile-upper}
+\limsup_{N\to\infty}\frac{Q_\delta(N)}{\sqrt N}
+\le Bc^*<\infty.
+\end{equation}
+Combining \eqref{eq:scale-quantile-lower} and
+\eqref{eq:scale-quantile-upper} proves \eqref{eq:scale-gd}.
+The upper bound applies to every fixed $\delta\in(0,1)$; only
+the matching positive lower bound requires $\delta<b$.
+The same argument, letting $\gamma$ approach one, also proves
+$\Prob\{\tau_{N,\epsilon}^{\eta,t}<\infty\}\to1$.
+
+\subsection{Finite quantiles at every finite history length}
+
+Fix $\delta\in(0,b)$, choose $\gamma>1-\delta$, and set
+$h_\delta=h_\gamma$ as above. If
+$\eta/R_0\le h_\delta$, radial monotonicity ensures
+$R_N\ge R_0\ge\eta/h_\gamma$ for every history.
+Also, \eqref{eq:scale-update} gives the deterministic finite bound
+\[
+R_N\le R_0+\frac{Nk\eta^2M^2}{R_0}
+=R_0+\frac{N\eta tM^2}{R_0}.
+\]
+Equation \eqref{eq:scale-query-upper} therefore supplies the
+finite deterministic budget
+\[
+B\left(R_0+\frac{N\eta tM^2}{R_0}\right)+\eta
+\]
+with success probability greater than $\gamma>1-\delta$.
+Thus $Q_\delta(N)<\infty$ for every $N\ge0$, completing the proof.
+\hfill$\square$
+
+\subsection{Scope of the assumptions and conclusions}
+
+The proof concerns a fixed $\epsilon$ and fixed positive $\eta$.
+Its asymptotic comparison does not assert a history threshold
+uniform as $\eta\downarrow0$. No mean-learning-time bound follows
+from the quantile estimates. Eventual finite fixed quantiles, or
+even $\Prob\{\tau_N<\infty\}\to1$, do not assert almost-sure query
+success at each finite $N$.
+
+The pointwise learnability assumption has a concrete distributional
+restriction. If a task $Y_0$ is an atom of $\mathcal D$, choose a
+maximizer $w_0$ of $\ell_{Y_0}$ on the sphere. Its spherical
+gradient vanishes, so the flow remains at $w_0$ on this positive
+probability task. Pointwise strict learnability consequently
+forces $\max_w\ell_{Y_0}(w)<\epsilon$. Hence every atomic task
+must already meet the threshold everywhere, and persistent task
+disagreement cannot hold for a purely discrete task law.
+
+Finally, nonconstant degree-zero losses do not extend continuously
+to the origin. The theorem is stated on the invariant punctured
+parameter domain, where all of its trajectories are well defined.
+
